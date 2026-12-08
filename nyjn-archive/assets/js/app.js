@@ -138,12 +138,22 @@ function stormPaint(){const i=Case.d.era,s=SD[i],d=yr(s.t)-yr(s.f);document.quer
   $('st-prev').disabled=i===0;$('st-next').disabled=i===SD.length-1;const a=$('st-ch');if(s.ch){a.hidden=false;a.href='#'+s.ch;a.textContent='讀'+chOf(s.ch).no}else a.hidden=true;Plates.mount($('storm-cv'),stormShot(i),9)}
 enter.chronicle=function(){chartDraw();stormPaint();emit('chronicle')};
 
+/* ---------- 下一章：照台北時間的日期換說法 ---------- */
+function nextCh(kind){const N=NEXT_CH,today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),[,m,d]=N.date.split('-').map(Number),md=m+' 月 '+d+' 日';
+  const st=today<N.date?'soon':today===N.date?'today':'open',days=Math.round((Date.parse(N.date)-Date.parse(today))/864e5);
+  const T={tick:{soon:'第'+N.no+'章〈'+N.zh+'〉預定 '+md+'抵達台版',today:'第'+N.no+'章〈'+N.zh+'〉今天版本更新後在台版開放',open:'第'+N.no+'章〈'+N.zh+'〉已在台版開放，本館整理中'},
+    card:{soon:'第'+N.no+'章 · '+md+'抵達台版',today:'第'+N.no+'章 · 今天在台版開放',open:'第'+N.no+'章 · 已在台版開放'},
+    sub:{soon:N.ver+' · 還有 '+days+' 天',today:N.ver+' · 今天開放',open:N.ver+' · 本館整理中'},
+    btn:{soon:'第'+N.no+'章 '+md+'抵達台版，回章節檔案',today:'第'+N.no+'章今天在台版開放，回章節檔案',open:'第'+N.no+'章已在台版開放，本館整理中；回章節檔案'}};
+  return T[kind][st]}
+document.querySelectorAll('.tick .next-ch').forEach(x=>{x.textContent=nextCh('tick')});
+
 /* ---------- 章節目錄 ---------- */
 let listBuilt=false;
 function stampEl(ts,hit){const s=el('span','stamp'+(hit?' hit':''),'已記錄');s.append(el('small','',fmtDate(ts)));return s}
 enter.chapters=function(){const box=$('ch-list');if(!listBuilt){listBuilt=true;ACTS.forEach((a,k)=>{const h=el('div','act-h');h.append(el('b','',a[0]+'　'+a[1]),el('span','lab',CH[a[2]].no+' — '+CH[a[3]].no));box.append(h);const g=el('div','looks');
       for(let i=a[2];i<=a[3];i++)g.append(lookCard(CH[i],i));
-      if(k===ACTS.length-1){const so=el('div','look soon'),ph=el('div','ph'),cv=el('canvas');cv.width=420;cv.height=560;ph.append(cv,el('span','num','14'));so.append(ph,el('span','m','第十四章 · 尚未抵達台版'),el('span','t','應門者'),el('span','e','4.0「未選擇的路」'));g.append(so);setTimeout(()=>Plates.still(cv,{p:'castle',a:{},cues:[]}),900)}box.append(g)})}
+      if(k===ACTS.length-1){const so=el('div','look soon'),ph=el('div','ph'),cv=el('canvas');cv.width=420;cv.height=560;ph.append(cv,el('span','num','14'));so.append(ph,el('span','m',nextCh('card')),el('span','t',NEXT_CH.zh),el('span','e',nextCh('sub')));g.append(so);setTimeout(()=>Plates.still(cv,{p:'castle',a:{},cues:[]}),900)}box.append(g)})}
   lookStamps(box)};
 
 /* ---------- 展間 ---------- */
@@ -172,7 +182,7 @@ enter.chapter=function(id,arg){const c=chOf(id),ix=chIx(id),shots=c.shots.filter
   const nt=el('div');nt.append(el('h3','','你的手記'));const ta=el('textarea','field');ta.id='note-'+id;ta.rows=5;ta.maxLength=2000;ta.placeholder='這一章讓你想到什麼？寫在這裡，會收進手提箱。';ta.value=Case.d.notes[id]||'';ta.setAttribute('aria-label','你的手記');
   const hint=el('p','hint','只存在這台裝置。');ta.oninput=()=>{const v=ta.value.trim();if(v)Case.d.notes[id]=ta.value.slice(0,2000);else delete Case.d.notes[id];Case.save();hint.textContent='已存入手提箱。'};nt.append(ta,hint);end.append(rec,nt);box.append(end);
   const nav=el('div','ch-nav');if(ix>0){const a=el('a','btn','‹ '+CH[ix-1].no+'　'+CH[ix-1].zh);a.href='#'+CH[ix-1].id;nav.append(a)}else nav.append(el('span'));
-  if(ix<CH.length-1){const a=el('a','btn pri',CH[ix+1].no+'　'+CH[ix+1].zh+' ›');a.href='#'+CH[ix+1].id;nav.append(a)}else{const a=el('a','btn','第十四章尚未抵達，回章節檔案');a.href='#chapters';nav.append(a)}box.append(nav);emit('chapter',{id,c,box,shots,end,rec,nav})};
+  if(ix<CH.length-1){const a=el('a','btn pri',CH[ix+1].no+'　'+CH[ix+1].zh+' ›');a.href='#'+CH[ix+1].id;nav.append(a)}else{const a=el('a','btn',nextCh('btn'));a.href='#chapters';nav.append(a)}box.append(nav);emit('chapter',{id,c,box,shots,end,rec,nav})};
 document.addEventListener('keydown',e=>{if(cur&&/^c\d+$/.test(cur)&&room&&!/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)){if(e.key==='ArrowRight')room.go(1);else if(e.key==='ArrowLeft')room.go(-1)}
   if(e.key==='Escape'&&!$('toc').hidden)$('toc').hidden=true});
 
@@ -387,7 +397,7 @@ $('chart').addEventListener('click',e=>{const g=e.target.closest('.st');if(g)set
 let rsT=0;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(A.cur==='chronicle'){chartDraw();stormPaint()}},150)});
 window.addEventListener('hashchange',route);window.addEventListener('pagehide',()=>Case.flush());
 function boot(data){Case.load();const k=dayKey();if(Case.d.day!==k){Case.d.day=k;Case.d.visits++;Case.save()}badge();emit('ready');if(data&&data.route&&!location.hash)try{history.replaceState(null,'','#'+data.route)}catch(e){}route();requestAnimationFrame(loop);Board.init()}
-Object.assign(A,{Board,Api,Cl,okey,cleanWork,workEl,workText,refLine,shotsOf,relayPaint,studioPaint,scPaint,casePaint,chartDraw,stormPaint,nearestStorm});
+Object.assign(A,{nextCh,Board,Api,Cl,okey,cleanWork,workEl,workText,refLine,shotsOf,relayPaint,studioPaint,scPaint,casePaint,chartDraw,stormPaint,nearestStorm});
 Object.defineProperty(A,'relayK',{get:()=>relayK});
 /* 開機交給最後一個檔案（boot.js），讓其他檔案先掛上事件 */
 A.start=function(){if(A.started)return;A.started=true;if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{})};

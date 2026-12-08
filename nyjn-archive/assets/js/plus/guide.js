@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- 導覽：第一次來的人，跟著走八站 ----------
-   館裡有二十個房間，第一次進來的人不知道從哪裡看起。這裡做三件事：
+   館裡有二十一個房間，第一次進來的人不知道從哪裡看起。這裡做三件事：
      入館　　全新的訪客在大廳會先看到三張卡：開場、留名字、要不要人帶路
      導覽條　畫面底下一條，寫著下一站在哪裡、到了要做什麼；做到了自己會往下一站
      導覽頁（#guide）　整條路線，加上一張照用途分區的平面圖
@@ -26,7 +26,7 @@
   ];
   /* 平面圖：照「來這裡做什麼」分區 */
   const MAP = [
-    ['讀', 'Read', [['chronicle', '暴雨年表', '十一場雨排成一條線，看日曆怎麼折返'], ['chapters', '章節檔案', '序幕至第十三章，十四間展間的底片與說明'], ['film', '放映廳', '紀錄片《逆雨紀年》，從片頭放到尾聲'], ['index', '名詞索引', '八十五個詞：術語、組織、人物、地點'], ['questions', '未解之謎', '十二個主線還沒回答的問題']]],
+    ['讀', 'Read', [['chronicle', '暴雨年表', '十一場雨排成一條線，看日曆怎麼折返'], ['chapters', '章節檔案', '序幕至第十三章，十四間展間的底片與說明'], ['film', '放映廳', '紀錄片《逆雨紀年》，從片頭放到尾聲'], ['index', '名詞索引', '八十五個詞：術語、組織、人物、地點'], ['questions', '未解之謎', '十二個主線還沒回答的問題'], ['versions', '版本紀錄', '台版從開服到現在的每一個版本與它帶來的主線章節']]],
     ['選', 'Choose', [['story/c0', '親歷', '用第一人稱把章節走一遍，到了抉擇的時刻由你來選'], ['choices', '司辰的抉擇', '八個時刻，換你站在她的位置'], ['rain', '你的暴雨', '寫下名字和生日，走一遍屬於你的那場雨'], ['quiz', '入館考核', '十道題，考你還記得多少']]],
     ['寫', 'Write', [['relay', '接龍', '接著上一位司辰的段落往下寫'], ['studio', '創作坊', '題寫底片，為自創的人物立檔案卡']]],
     ['值勤', 'On Duty', [['play', '值勤台', '委託、暗房、底片冊、遊藝室的入口'], ['quests', '委託', '每日、每週、長期的委託，還有簽到'], ['darkroom', '暗房', '用顯影劑沖洗底片，收進底片冊'], ['album', '底片冊', '沖洗出來的底片收在這裡，照章節排'], ['arcade', '遊藝室', '四個小遊戲：排年代、翻底片、收進手提箱、數字之島'], ['shop', '交換所', '用碎片換主題色和稱號']]],
@@ -99,7 +99,7 @@
     const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } };
     const show = (kids, focusSel) => { card.textContent = ''; kids.flat().forEach(k => { if (k) card.append(k); }); const f = card.querySelector(focusSel || 'button'); setTimeout(() => { if (f) f.focus({ preventScroll: true }); }, 60); };
     const skip = () => K.h('button.tiny.gd-skip', { type: 'button', text: '略過', onclick: () => close(false) });
-    const three = () => show([K.h('span.lab', { text: '入館　3／3' }), K.h('h2', { text: '要不要跟著導覽走？' }), K.h('p', { text: '館裡有二十個房間。第一次來，可以跟著導覽走八站，大約十五分鐘；也可以自己逛，之後隨時能再打開導覽。' }),
+    const three = () => show([K.h('span.lab', { text: '入館　3／3' }), K.h('h2', { text: '要不要跟著導覽走？' }), K.h('p', { text: '館裡有二十一個房間。第一次來，可以跟著導覽走八站，大約十五分鐘；也可以自己逛，之後隨時能再打開導覽。' }),
       K.h('div.save-row', K.h('button.btn.pri', { type: 'button', text: '跟著導覽走', onclick: () => close(true) }), K.h('button.btn', { type: 'button', text: '我自己逛', onclick: () => close(false) }))]);
     const two = () => {
       const inp = K.h('input.inp', { type: 'text', maxlength: '16', placeholder: '記錄員的名字', autocomplete: 'off', value: Case.d.name || '', 'aria-label': '你的名字' });

@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const PORT = String(18000 + Math.floor(Math.random() * 2000));
 const BASE = 'http://127.0.0.1:' + PORT;
-const ROOMS = ['hall', 'chronicle', 'chapters', 'c0', 'c7/3', 'c13', 'film', 'choices', 'rain', 'relay', 'studio', 'studio/wall', 'quiz', 'index', 'index/手提箱', 'questions', 'case', 'about',
+const ROOMS = ['hall', 'chronicle', 'chapters', 'c0', 'c7/3', 'c13', 'film', 'choices', 'rain', 'relay', 'studio', 'studio/wall', 'quiz', 'index', 'index/手提箱', 'questions', 'versions', 'case', 'about',
   'play', 'quests', 'darkroom', 'album', 'arcade', 'arcade/order', 'arcade/match', 'arcade/catch', 'arcade/code', 'shop', 'profile', 'journal', 'guide'];
 
 async function main() {
@@ -151,7 +151,7 @@ async function main() {
     await n.evaluate(() => { window.__A.Case.d.read.c0 = Date.now(); window.__A.Case.save(); }); await n.waitForTimeout(900);
     ok(await n.evaluate(() => window.__A.Guide.at() === 2), '手提箱裡有了序幕的戳記：前兩站自己記上，輪到第三站');
     await n.goto(BASE + '/#guide'); await n.waitForTimeout(500);
-    ok(await n.evaluate(() => document.querySelectorAll('.gd-route li').length === 8 && document.querySelectorAll('.gd-zone li').length === 20 && document.querySelector('.gd-bar').hidden), '導覽頁：八站、平面圖二十個房間；這一頁不重複顯示導覽條');
+    ok(await n.evaluate(() => document.querySelectorAll('.gd-route li').length === 8 && document.querySelectorAll('.gd-zone li').length === 21 && document.querySelector('.gd-bar').hidden), '導覽頁：八站、平面圖二十個房間；這一頁不重複顯示導覽條');
     const dl = await visitor('己');
     await dl.goto(BASE + '/#c3/2'); await dl.waitForTimeout(900);
     ok(!(await dl.$('.gd-intro')) && await dl.evaluate(() => document.querySelector('.gd-bar').hidden && !document.querySelector('.gd-fab').hidden), '拿著連結直接進展間：不演入館，導覽收在角落');
