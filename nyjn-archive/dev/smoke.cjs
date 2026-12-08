@@ -152,6 +152,12 @@ async function main() {
     ok(await n.evaluate(() => window.__A.Guide.at() === 2), '手提箱裡有了序幕的戳記：前兩站自己記上，輪到第三站');
     await n.goto(BASE + '/#guide'); await n.waitForTimeout(500);
     ok(await n.evaluate(() => document.querySelectorAll('.gd-route li').length === 8 && document.querySelectorAll('.gd-zone li').length === 21 && document.querySelector('.gd-bar').hidden), '導覽頁：八站、平面圖二十個房間；這一頁不重複顯示導覽條');
+    /* 版本紀錄與下一章（v2.3） */
+    await n.goto(BASE + '/#versions'); await n.waitForTimeout(600);
+    const vs = await n.evaluate(() => ({ rows: document.querySelectorAll('.vs-row').length, ch: [...document.querySelectorAll('.vs-ch')].map(a => a.getAttribute('href')), tick: [...document.querySelectorAll('.tick .next-ch')].every(x => x.textContent === window.__A.nextCh('tick')) }));
+    ok(vs.rows === 32 && vs.ch.length === 14 && vs.ch[0] === '#c0' && vs.ch[13] === '#c13' && vs.tick, '版本紀錄：三十二個版本，序幕到第十三章都連到展間；跑馬燈照日期換說法（' + JSON.stringify(vs) + '）');
+    await n.goto(BASE + '/#hall'); await n.waitForTimeout(600);
+    ok(await n.evaluate(() => { const b = document.querySelector('.vs-band'); return !!b && b.textContent.includes('第十四章') && b.getAttribute('href') === '#versions'; }), '大廳有「下一章」那一條，連到版本紀錄');
     const dl = await visitor('己');
     await dl.goto(BASE + '/#c3/2'); await dl.waitForTimeout(900);
     ok(!(await dl.$('.gd-intro')) && await dl.evaluate(() => document.querySelector('.gd-bar').hidden && !document.querySelector('.gd-fab').hidden), '拿著連結直接進展間：不演入館，導覽收在角落');

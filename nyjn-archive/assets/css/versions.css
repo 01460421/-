@@ -12,6 +12,7 @@
 .vs-axis .tk{stroke:var(--slate);stroke-width:1.5}
 .vs-axis .tk.ch{stroke:var(--mark);stroke-width:2.5}
 .vs-axis .tk.up{stroke-dasharray:3 3}
+.vs-axis .tk.co{stroke:var(--ink);stroke-width:1}
 .vs-axis .yr{font-family:var(--f-mono);font-size:12px;fill:var(--slate)}
 .vs-axis .chn{font-family:var(--f-mono);font-size:12px;fill:var(--mark);text-anchor:middle}
 .vs-axis .chn.up{fill:var(--slate)}
@@ -28,12 +29,17 @@
 .vs-ch{color:var(--mark);text-decoration:none;border-bottom:1px solid currentColor}
 .vs-ch:hover{color:var(--ink)}
 .vs-sp{color:var(--slate);font-size:14px}
+.vs-tag{font-style:normal;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;border:1px solid var(--hair);padding:0 6px;margin-left:8px;color:var(--slate);vertical-align:2px;white-space:nowrap}
+.vs-ch-soon{color:var(--slate)}
+.vs-row.co .vs-v{color:var(--slate)}
 .vs-row.has-ch .vs-v{color:var(--mark)}
 .vs-row.up{color:var(--slate)}
 .vs-row.up .vs-n{font-style:italic}
 .vs-row.up .vs-d{color:var(--mark)}
 .vs-note{color:var(--slate);font-size:14px;margin-top:22px}
 @media (max-width:760px){
+  .vs-fig{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .vs-axis{min-width:880px}
   .vs-row{grid-template-columns:52px minmax(0,1fr);gap:2px 12px}
   .vs-d,.vs-c{grid-column:2}
 }

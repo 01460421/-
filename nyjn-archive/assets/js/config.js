@@ -24,4 +24,4 @@ const BOOK_PAGE='book/';   // 館刊《量雨的人》的閱讀與下載頁，�
 const NEXT_CH={no:'十四',zh:'應門者',ver:'4.0「應門者」',date:'2026-12-17'};
 
 /* 版本：改了檔案之後把它往上加，瀏覽器和離線快取才會換新。 */
-const SITE_VERSION='2.2.8';
+const SITE_VERSION='2.3.0';
