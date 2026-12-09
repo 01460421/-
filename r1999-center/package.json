@@ -7,6 +7,6 @@
   "scripts": {
     "test": "node --test tests/lib.test.mjs",
     "smoke": "node tools/smoke.cjs",
-    "build": "python3 tools/build.py"
+    "data": "python3 tools/build.py"
   }
 }

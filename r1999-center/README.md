@@ -27,7 +27,7 @@ tests/                       node:test 單元測試
 
 ```
 python3 tools/fetch.py   # 更新公告快取（tools/cache，不進版控）
-npm run build            # 由快取產生 data/*.json
+npm run data             # 由快取產生 data/*.json
 npm test                 # 單元測試
 npm run smoke            # 煙霧測試（需本機伺服器）
 ```
