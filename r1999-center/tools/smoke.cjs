@@ -21,7 +21,7 @@ function serve() {
   const ev = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/events.json'))), vers = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/vers.json')));
   const ban = ev.find(e => e.kind === 'banner' && e.ver === vers.at(-2).id && e.chars), shop = ev.find(e => e.kind === 'shop'), outfit = ev.find(e => e.kind === 'outfit');
   const E = encodeURIComponent;
-  const routes = ['', 'news', 'news?c=maint', 'calendar', 'calendar?v=all', 'calendar?k=banner', 'events', 'events?st=soon', 'events?v=all&k=gift', 'banners', 'banners?g=%E9%99%90%E5%AE%9A&a=%E6%98%9F', 'forecast', 'plan', 'pity', 'pity?pity=50&g=1&k=2&up=2', 'gachasim', 'chars', 'chars?r=6&s=last', 'outfits', 'packs', 'packs?p=c&live=1', 'versions', 'favs', 'settings', 'whatsnew', 'updates', 'status', 'about',
+  const routes = ['', 'music', 'music?t=2', 'items', 'items?k=cur', 'terms', 'terms?q=%E6%8E%A7%E5%88%B6', 'c/37?tab=stat', 'c/37?tab=voice', 'news', 'news?c=maint', 'calendar', 'calendar?v=all', 'calendar?k=banner', 'events', 'events?st=soon', 'events?v=all&k=gift', 'banners', 'banners?g=%E9%99%90%E5%AE%9A&a=%E6%98%9F', 'forecast', 'plan', 'pity', 'pity?pity=50&g=1&k=2&up=2', 'gachasim', 'chars', 'chars?r=6&s=last', 'outfits', 'packs', 'packs?p=c&live=1', 'versions', 'favs', 'settings', 'whatsnew', 'updates', 'status', 'about',
     'e/' + E(ban.id), 'e/' + E(shop.id), 'e/' + E(outfit.id), 'c/' + E(ban.chars[0].n), 'v/1.0', 'v/S01', 'v/' + vers.at(-1).id, 'nope', 'e/zzz'];
   const b = await chromium.launch();
   let fail = 0, n = 0;
@@ -60,14 +60,22 @@ function serve() {
     const k1 = await p.locator('.kpi b').nth(1).textContent();
     await p.locator('input[data-q="pity"]').fill('60'); await p.waitForTimeout(600);
     const k2 = await p.locator('.kpi b').nth(1).textContent();
-    check(Number(k2) < Number(k1), `${label} 天井計算沒有隨墊抽更新 ${k1}→${k2}`);
+    check(Number(k2) < Number(k1), `${label} 保底計算沒有隨墊抽更新 ${k1}→${k2}`);
     // 抽卡模擬：十連
     await p.evaluate(() => { location.hash = '#/gachasim'; }); await p.waitForTimeout(200);
-    await p.locator('button[data-sim="reset"]').click(); await p.waitForTimeout(150);
+    await p.waitForTimeout(800);
+    await p.locator('.gs-adv summary').click(); await p.waitForTimeout(100);
+    await p.locator('button[data-sim="reset"]').click(); await p.waitForTimeout(300);
+    if (!(await p.locator('.gs-adv[open]').count())) { await p.locator('.gs-adv summary').click(); await p.waitForTimeout(100); }
     await p.locator('#sim-seed').fill('42');
-    await p.locator('button[data-sim="10"]').click(); await p.waitForTimeout(400);
-    check(await p.locator('.pull').count() === 10, `${label} 十連沒有出現 10 張`);
-    await p.locator('button[data-sim="up"]').click(); await p.waitForTimeout(400);
+    await p.locator('button[data-sim="10"]').click(); await p.waitForTimeout(700);
+    check(await p.locator('.summon .gcard').count() === 10, `${label} 十連開場沒有 10 張卡`);
+    await p.locator('.summon').click(); await p.waitForTimeout(300); await p.locator('.summon').click(); await p.waitForTimeout(300);
+    await p.locator('.sm-ok').click(); await p.waitForTimeout(400);
+    check(await p.locator('.summon').count() === 0, `${label} 開場關不掉`);
+    check(await p.locator('.gs-result .gcard').count() === 10, `${label} 十連結果沒有 10 張`);
+    await p.locator('button[data-sim="up"]').click(); await p.waitForTimeout(600);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     check(await p.evaluate(() => JSON.parse(localStorage.getItem('r1999c-v1')).sim.up >= 1), `${label} 抽到 UP 為止沒有抽到 UP`);
     // 存雨滴規劃：輸入雨滴、勾一個池
     await p.evaluate(() => { location.hash = '#/plan'; }); await p.waitForTimeout(300);
