@@ -81,6 +81,10 @@ export const eqIcon = e => `${CN}/equipment/icon/${e.icon}.png`;
 export const eqArt = (e, n = 1) => `${CN}/handbook/equip/${e.icon}${n}.png`;
 export const rareStars = r => `<span class="stars" aria-label="${r + 1} 星">${'★'.repeat(r + 1)}</span>`;
 /* 技能說明裡的【狀態】與百分比，標出來比較好讀。 */
-export const skillText = s => esc(s).replace(/【([^】]{1,12})】/g, '<b class="kw">【$1】</b>').replace(/(\d+(?:\.\d+)?%)/g, '<b class="num">$1</b>');
+let TERMS = {};
+export const setTerms = t => { TERMS = t || {}; };
+export const termTip = t => TERMS[t] ? ` tabindex="0" data-tip="${esc(TERMS[t])}"` : '';
+export const skillText = s => esc(s).replace(/(\d+(?:\.\d+)?%)/g, '<b class="num">$1</b>').replace(/【([^】]{1,14})】/g, (m, t) => `<b class="kw"${termTip(t.replace(/<[^>]+>/g, ''))}>【${t}】</b>`);
+export const itemImg = it => it && it.img ? `${CN.replace(/\/singlebg$/, '')}/${it.img}` : '';
 /* 分頁：[id, 名稱]；目前分頁從網址 ?tab= 讀。 */
 export const tabs = (list, cur) => `<nav class="tabs" role="tablist" data-def="${list[0][0]}">${list.map(([id, n, c]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === cur}">${esc(n)}${c != null ? `<small>${c}</small>` : ''}</button>`).join('')}</nav>`;

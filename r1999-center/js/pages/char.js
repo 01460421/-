@@ -5,7 +5,7 @@ import { charStats } from './chars.js';
 import { outfitTable } from './outfits.js';
 
 const fmtN = n => n >= 10000 ? (n / 10000).toFixed(n % 10000 ? 1 : 0) + ' 萬' : String(n);
-export const matCell = m => `<span class="mat r${m.r}" title="${esc(m.n)} ×${m.q}"><img src="${itemIcon(m.i)}" alt="" loading="lazy" decoding="async"><b>${fmtN(m.q)}</b><i>${esc(m.n)}</i></span>`;
+export const matCell = m => `<${m.g ? `a href="#/i/${m.g}"` : 'span'} class="mat r${m.r}" title="${esc(m.n)} ×${m.q}"><img src="${itemIcon(m.i)}" alt="" loading="lazy" decoding="async"><b>${fmtN(m.q)}</b><i>${esc(m.n)}</i></${m.g ? 'a' : 'span'}>`;
 export function sumMats(rows) {
   const t = {};
   rows.forEach(r => r.m.forEach(m => { (t[m.n] = t[m.n] || { ...m, q: 0 }).q += m.q; }));
@@ -54,6 +54,23 @@ function growth(h) {
   <p class="muted small">材料資料來自 Kornblume。要一次算多位角色，請用<a href="#/materials">養成規劃</a>。</p>`;
 }
 
+const STATS = [['hp', '生命'], ['atk', '攻擊'], ['def', '現實防禦'], ['mdef', '精神防禦'], ['technic', '暴擊技巧'], ['cri', '暴擊率', 1], ['cri_dmg', '暴擊創傷', 1], ['cri_def', '暴擊防禦', 1], ['recri', '抗暴率', 1], ['add_dmg', '創傷加成', 1], ['drop_dmg', '受創減免', 1]];
+const INS = ['洞悉 0', '洞悉 I', '洞悉 II', '洞悉 III'];
+function stats(h) {
+  if (!h || !h.stats || !h.stats.length) return empty('還沒有這位角色的屬性資料');
+  const cols = STATS.filter(([k]) => h.stats.some(r => r[k]));
+  const top = h.stats[h.stats.length - 1];
+  const v = (r, k, pc) => pc ? (r[k] / 10).toFixed(1) + '%' : r[k].toLocaleString();
+  return `<div class="stat-top">${cols.map(([k, n, pc]) => `<div><small>${n}</small><b>${v(top, k, pc)}</b></div>`).join('')}</div>
+<p class="muted small">上面是${INS[top.ins]}・${top.lv} 級（滿級）的基礎屬性，不含心相、共鳴與狂想。</p>
+${sec('各階段的基礎屬性', `<div class="tbl"><table><thead><tr><th>階段</th>${cols.map(([, n]) => `<th class="num">${n}</th>`).join('')}</tr></thead><tbody>${h.stats.map(r => `<tr><td class="nowrap">${INS[r.ins]}・${r.lv} 級</td>${cols.map(([k, , pc]) => `<td class="num">${v(r, k, pc)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}`;
+}
+function voice(c, V) {
+  const L = (V || {})[c.n] || [];
+  if (!L.length) return empty('還沒有這位角色的語音文字');
+  const grp = ['互動', '戰鬥', '其他'].filter(g => L.some(x => x.g === g));
+  return grp.map(g => sec(g + '語音', `<div class="voice">${L.filter(x => x.g === g).map(x => `<div class="vl"><span class="vt">${esc(x.t)}${x.u ? `<small>信賴 ${x.u}%</small>` : ''}</span><p>${esc(x.x).replace(/\n/g, '<br>')}</p></div>`).join('')}</div>`, L.filter(x => x.g === g).length + ' 句')).join('') + '<p class="muted small">語音文字取自遊戲資料（國服簡中，以 OpenCC 轉成繁體），台版的翻譯可能不同。</p>';
+}
 function files(h) {
   if (!h) return empty('還沒有這位角色的檔案');
   const items = Object.values(h.items || {}).flat();
@@ -80,13 +97,14 @@ function banners(D, c, now, st) {
 
 export default {
   game: true,
-  render({ D, G, arg, q, now, store }) {
+  needs: r => r.q.get('tab') === 'voice' ? ['voice'] : [],
+  render({ D, G, X, arg, q, now, store }) {
     const c = D.CHR[arg];
     if (!c) return '';
     const h = G.heroes[c.n], st = charStats(D, c), fav = store.isFav('c', c.n);
     const tab = q.get('tab') || 'ov', A = c.a ? c.a[0] : 'x';
-    const T = [['ov', '總覽'], ['skill', '技能'], ['grow', '養成'], ['file', '檔案'], ['skin', '衣著', h ? h.skins.length : null], ['pool', '卡池', st.bs.length || null]];
-    const body = tab === 'skill' ? skills(h) : tab === 'grow' ? growth(h) : tab === 'file' ? files(h) : tab === 'skin' ? wardrobe(D, c, h) : tab === 'pool' ? banners(D, c, now, st) : overview(D, c, h, G, now, { st });
+    const T = [['ov', '總覽'], ['stat', '屬性'], ['skill', '技能'], ['grow', '養成'], ['file', '檔案'], ['voice', '語音'], ['skin', '衣著', h ? h.skins.length : null], ['pool', '卡池', st.bs.length || null]];
+    const body = tab === 'skill' ? skills(h) : tab === 'grow' ? growth(h) : tab === 'file' ? files(h) : tab === 'stat' ? stats(h) : tab === 'voice' ? voice(c, X.voice) : tab === 'skin' ? wardrobe(D, c, h) : tab === 'pool' ? banners(D, c, now, st) : overview(D, c, h, G, now, { st });
     return `<div class="crumb small"><a href="#/chars">角色圖鑑</a></div>
 <section class="char-hero a-${A}${tab === 'ov' ? '' : ' compact'}">${h && h.sig ? `<img class="sig" src="${sigImg(h.sig)}" alt="" decoding="async">` : ''}
   ${artUrl(c.n, 'i2') ? `<figure class="lihui"><img src="${artUrl(c.n, 'i2')}" alt="${esc(c.n)}的立繪" decoding="async" fetchpriority="high"></figure>` : '<div class="lihui ph"></div>'}

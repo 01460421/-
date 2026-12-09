@@ -25,6 +25,17 @@ SRC = {
     'skill_effect': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/skill_effect.json',
     'equip': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/equip.json',
     'equip_skill': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/equip_skill.json',
+    'character_level': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/character_level.json',
+    'character_rank': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/character_rank.json',
+    'character_voice': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/character_voice.json',
+    'skill_eff_desc': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/skill_eff_desc.json',
+    'item': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/item.json',
+    'currency': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/currency.json',
+    'jump': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/jump.json',
+    'episode': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/episode.json',
+    'chapter': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/chapter.json',
+    'bgm_switch': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/bgm_switch.json',
+    'bgm_type': f'{RAW}/St-Pavlov-Foundation/re1999-data/{DATA_SHA}/data/json/bgm_type.json',
     'kb_arc': f'{RAW}/windbow27/kornblume/{KB_SHA}/public/data/arcanists.json',
     'kb_items': f'{RAW}/windbow27/kornblume/{KB_SHA}/public/data/items.json',
     'kb_tw': f'{RAW}/windbow27/kornblume/{KB_SHA}/lang/static/arcanists/zh-TW.json',
@@ -33,6 +44,13 @@ SRC = {
 }
 cc = opencc.OpenCC('s2twp')
 T = lambda s: re.sub(r'[{}]', '', cc.convert(s or '').replace('\\n', '\n')).strip()
+# OpenCC 會把幾個字轉成台版不用的寫法，轉完再修正
+FIX = [('巖', '岩'), ('幹蟬翼', '乾蟬翼'), ('迴音', '回音')]
+_T = T
+def T(s):
+    s = _T(s)
+    for a, b in FIX: s = s.replace(a, b)
+    return s
 
 
 def load(k):
@@ -180,7 +198,122 @@ def main():
     for h in heroes.values():
         h['rec'] = [i for i in h['rec'] if i in names]
 
-    out = {'src': {'data': DATA_SHA, 'kb': KB_SHA, 'art': ART_SHA}, 'heroes': heroes, 'equips': eq}
+    # 稀有度與屬性數值（洞悉各階的等級節點）
+    gid2tw = {h['gid']: n for n, h in heroes.items()}
+    rare = {c['id']: c['rare'] + 1 for c in chars}
+    caps = {}
+    for r in load('character_rank'):
+        m = re.match(r'1#(\d+)', r.get('effect') or '')
+        if m: caps.setdefault(r['heroId'], {})[r['rank']] = int(m.group(1))
+    KEYS = ['hp', 'atk', 'def', 'mdef', 'technic', 'cri', 'recri', 'cri_dmg', 'cri_def', 'add_dmg', 'drop_dmg']
+    for n, h in heroes.items():
+        h['r'] = rare.get(h['gid'])
+        h['stats'] = []
+    for r in load('character_level'):
+        n = gid2tw.get(r['heroId'])
+        if not n: continue
+        cp = sorted(caps.get(r['heroId'], {}).items())
+        ins, local, prev = 0, r['level'], 0
+        for rank, cap in cp:
+            if r['level'] <= cap:
+                ins, local = rank - 1, r['level'] - prev
+                break
+            prev = cap
+        heroes[n]['stats'].append({'ins': ins, 'lv': local or 1, **{k: r.get(k, 0) for k in KEYS}})
+    for h in heroes.values():
+        h['stats'].sort(key=lambda x: (x['ins'], x['lv']))
+
+    # 狀態與術語：技能、心相文字裡出現的【詞】
+    used = set()
+    for h in heroes.values():
+        for k in h['skills']: used |= set(re.findall(r'【([^】]{1,14})】', k['desc'] + k['low']))
+    for e in eq: used |= set(re.findall(r'【([^】]{1,14})】', e['eff'] + e['eff1']))
+    terms = {}
+    for d in load('skill_eff_desc'):
+        nm = T(d['name'])
+        if nm in used and nm not in terms and d.get('desc'):
+            terms[nm] = T(d['desc'])
+
+    # 材料：Kornblume 的材料名對遊戲道具編號
+    items = load('item')
+    name2id = {}
+    for i in items: name2id.setdefault(T(i['name']), i['id'])
+    for k, v in list(name2id.items()):
+        if '木娑典' in k: name2id.setdefault(k.replace('木娑典', '林娑典'), v)
+    name2id['利齒子兒'] = 'c3'
+    for h in heroes.values():
+        for row in h['insight'] + h['reson']:
+            for m in row['m']:
+                m['g'] = name2id.get(m['n'])
+
+    # 道具圖鑑：說明、用途、取得的關卡（主線困難等）
+    jump = {j['id']: j for j in load('jump')}
+    epi = {e['id']: e for e in load('episode')}
+    chap = {c['id']: c for c in load('chapter')}
+    def src_of(sources):
+        out = []
+        for tok in (sources or '').split('|'):
+            a = tok.split('#')
+            if not a[0].isdigit(): continue
+            j = jump.get(int(a[0]))
+            if not j: continue
+            prm = (j.get('param') or '').split('#')
+            if prm[0] == '4' and len(prm) > 1 and prm[1].isdigit() and int(prm[1]) in epi:
+                e = epi[int(prm[1])]; c = chap.get(e['chapterId']) or {}
+                num = re.match(r'\d+', c.get('chapterIndex') or '')
+                cost = (e.get('cost') or '').split('#')
+                out.append({'t': f"{num.group(0) if num else c.get('chapterIndex', '')}-{e['id'] % 100}{'（困難）' if c.get('type') == 2 else ''}「{T(e['name'])}」",
+                            'c': int(cost[-1]) if cost and cost[-1].isdigit() else None, 'd': int(a[1]) if len(a) > 1 and a[1].isdigit() else None})
+            else:
+                out.append({'t': T(j['name'])})
+        return out
+    ilist = []
+    for i in items:
+        if not i.get('isShow'): continue
+        icon = f"singlebg/propitem/prop/{i['icon']}.png"
+        ilist.append({'id': i['id'], 'n': T(i['name']), 'use': T(i.get('useDesc', '')), 'desc': T(i.get('desc', '')), 'r': i.get('rare', 0), 'st': i.get('subType'),
+                      'img': icon if has(icon) else None, 'src': src_of(i.get('sources'))})
+    for c in load('currency'):
+        icon = f"singlebg/currencyitem/{c['icon']}.png"
+        if not c.get('useDesc'): continue
+        ilist.append({'id': 'c' + str(c['id']), 'n': T(c['name']), 'use': T(c.get('useDesc', '')), 'desc': T(c.get('desc', '')), 'r': c.get('rare', 0), 'st': 'cur',
+                      'img': icon if has(icon) else None, 'src': src_of(c.get('sources'))})
+    used_ids = {m['g'] for h in heroes.values() for row in h['insight'] + h['reson'] for m in row['m'] if m.get('g')}
+    for it in ilist:
+        it['mat'] = it['id'] in used_ids
+    json.dump(ilist, open(os.path.join(ROOT, 'data/items.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+    # 語音：依角色；同一句在不同衣著重複出現時只留一次
+    GRP = {11: '互動', 12: '互動', 13: '互動', 14: '互動', 15: '互動', 16: '互動', 17: '互動', 1: '戰鬥', 2: '戰鬥', 3: '戰鬥', 4: '戰鬥', 5: '戰鬥', 6: '戰鬥', 7: '戰鬥', 8: '戰鬥', 9: '戰鬥', 10: '戰鬥', 18: '戰鬥'}
+    voice = {}
+    for v in load('character_voice'):
+        n = gid2tw.get(v['heroId'])
+        if not n: continue
+        x = '\n'.join(re.sub(r'#[\d.]*$', '', seg) for seg in (v.get('content') or '').split('|')).strip()
+        if not x: continue
+        L = voice.setdefault(n, [])
+        t = T(v['name'])
+        if any(o['t'] == t and o['x'] == T(x) for o in L): continue
+        m = re.match(r'1#(\d+)', v.get('unlockCondition') or '')
+        L.append({'t': t, 'x': T(x), 'g': GRP.get(v['type'], '其他'), 'u': int(m.group(1)) if m else 0})
+    json.dump(voice, open(os.path.join(ROOT, 'data/voice.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'道具 {len(ilist)} 個（材料 {sum(1 for i in ilist if i["mat"])}），語音 {sum(len(v) for v in voice.values())} 句，術語 {len(terms)} 個')
+
+    # 留聲機：遊戲內可以播放的唱片（只有曲目資料與封面，沒有音檔）
+    albums = {t['id']: T(t['typename']) for t in load('bgm_type')}
+    tracks = []
+    for b in sorted(load('bgm_switch'), key=lambda x: (x['audioType'], x['sort'])):
+        stem = (b.get('audioBg') or '').rsplit('_', 1)[0]
+        cover = f'singlebg/bgmtoggle_singlebg/{stem}_3.png'
+        who, _, say = T(b.get('audioEvaluates') or '').partition('#')
+        tracks.append({'id': b['id'], 'n': T(b['audioName']), 'en': b.get('audioNameEn', ''), 'a': albums.get(b['audioType'], ''), 'ai': b['audioType'],
+                       'intro': T(b.get('audioIntroduce', '')), 'who': who if say else '', 'say': say or who, 'len': round(b.get('audioLength') or 0),
+                       'img': cover if has(cover) else None})
+    json.dump({'albums': [[k, v] for k, v in albums.items() if any(t['ai'] == k for t in tracks)], 'tracks': tracks},
+              open(os.path.join(ROOT, 'data/music.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'唱片 {len(tracks)} 首（有封面 {sum(1 for t in tracks if t["img"])}）')
+
+    out = {'src': {'data': DATA_SHA, 'kb': KB_SHA, 'art': ART_SHA}, 'heroes': heroes, 'equips': eq, 'terms': terms}
     p = os.path.join(ROOT, 'data/game.json')
     json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     miss = sorted(our_names - set(heroes))
