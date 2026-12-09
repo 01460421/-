@@ -47,7 +47,7 @@ ${favC.length ? sec('我收藏的角色', `<div class="list">${favC.map(c => fav
 ${sec('最新官方公告', `<div class="list" id="home-news">${D.posts.slice(0, 6).map(p => postRow(D, p)).join('')}</div>`, '<a href="#/news">全部公告 ›</a>')}
 ${sec('工具', `<div class="grid g4">
   <a class="stat" href="#/plan"><b>◎</b><span>存雨滴規劃：每一池能抽幾抽</span></a>
-  <a class="stat" href="#/pity"><b>∿</b><span>天井計算：要幾抽才抽得到</span></a>
+  <a class="stat" href="#/pity"><b>∿</b><span>保底計算：要幾抽才抽得到</span></a>
   <a class="stat" href="#/gachasim"><b>❖</b><span>抽卡模擬</span></a>
   <a class="stat" href="#/forecast"><b>⌁</b><span>版本預測與回測</span></a></div>`)}`;
   },

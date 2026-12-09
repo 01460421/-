@@ -1,3 +1,4 @@
+import { ART_ID, ART_SHA } from './artmap.js';
 // 共用的小元件：全部回傳 HTML 字串，資料一律經過 esc。
 import { status, dur, fmtSpan, md } from './time.js';
 import { KIND, CAT } from './data.js';
@@ -9,7 +10,9 @@ export const pct = (x, d = 0) => (x * 100).toFixed(d) + '%';
 
 export const aff = (a, big) => { const x = a && a.length ? a : null; return `<span class="aff a-${x ? x[0] : 'x'}${big ? ' big' : ''}" title="${x ? '靈感：' + x.split('').join('＆') : '公告沒有標示靈感'}">${x ? x[0] : '?'}</span>`; };
 export const stars = r => r ? `<span class="stars" aria-label="${r} 星">${'★'.repeat(r)}</span>` : '';
-export const chip = (D, n, extra = '', r) => { const c = D.CHR[n]; return `<a class="ch${extra}" href="#/c/${enc(n)}">${aff(c && c.a)}${r ? `<span class="r">${r}★</span>` : ''}${esc(n)}</a>`; };
+/** 角色圖（GitHub windbow27/kornblume，經 jsDelivr）：icon 方形頭像、icon/thumbnails 小頭像、i0 直式卡面、i2 大立繪 */
+export const artUrl = (n, kind = 'i0') => ART_ID[n] ? `https://cdn.jsdelivr.net/gh/windbow27/kornblume@${ART_SHA}/public/images/arcanists/${kind}/${ART_ID[n]}.webp` : '';
+export const chip = (D, n, extra = '', r) => { const c = D.CHR[n], av = artUrl(n, 'icon/thumbnails'); return `<a class="ch${extra}${av ? ' has-av' : ''}" href="#/c/${enc(n)}">${av ? `<img class="av" src="${av}" alt="" loading="lazy" decoding="async">` : ''}${aff(c && c.a)}${r ? `<span class="r">${r}★</span>` : ''}${esc(n)}</a>`; };
 export const verLink = (D, v) => D.VER[v] ? `<a href="#/v/${enc(v)}">${esc(v)}${D.VER[v].name && !/聯動|公測/.test(D.VER[v].name) ? '「' + esc(D.VER[v].name) + '」' : ''}</a>` : esc(v);
 export const kindTag = k => `<span class="tag k-${k}">${KIND[k] || esc(k)}</span>`;
 export const catTag = c => `<span class="tag">${CAT[c] || esc(c)}</span>`;

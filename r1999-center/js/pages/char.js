@@ -1,5 +1,5 @@
 import { status, fmtSpan, ymd, DAY } from '../lib/time.js';
-import { esc, enc, aff, stars, chip, verLink, stTag, evRow, sec, pic } from '../lib/ui.js';
+import { esc, enc, aff, stars, chip, verLink, stTag, evRow, sec, pic, artUrl } from '../lib/ui.js';
 import { charStats } from './chars.js';
 import { outfitTable } from './outfits.js';
 
@@ -17,8 +17,9 @@ export default {
     let arts = (leads.length ? leads : bs).filter(b => b.e.img).slice().reverse();
     if (!arts.length) { const seen = new Set(); arts = ofs.filter(o => o.img && !seen.has(o.img) && seen.add(o.img)).slice().reverse().map(o => ({ e: { id: '', img: o.img, name: '衣著「' + o.name + '」', ver: o.ver } })); }
     return `<div class="crumb small"><a href="#/chars">角色圖鑑</a></div>
-<header class="page-h"><div style="display:flex;gap:14px;align-items:center">${aff(c.a, true)}<div><h1>${esc(c.n)}</h1><p>${stars(c.r)} ${c.a ? '靈感：' + c.a.split('').join('＆') : '官方公告沒有標示靈感'}</p></div></div>
+<header class="page-h"><div style="display:flex;gap:14px;align-items:center">${artUrl(c.n, 'icon') ? `<img class="cav a-${c.a ? c.a[0] : 'x'}" src="${artUrl(c.n, 'icon')}" alt="" decoding="async">` : aff(c.a, true)}<div><h1>${esc(c.n)}</h1><p>${stars(c.r)} ${c.a ? '靈感：' + c.a.split('').join('＆') : '官方公告沒有標示靈感'}</p></div></div>
 <div class="meta">${c.ltd ? '<span class="tag ltd">限定</span>' : ''}${c.pool ? '<span class="tag">常駐池</span>' : ''}<button class="star" type="button" data-fav="c:${esc(c.n)}" aria-pressed="${fav}" aria-label="收藏">${fav ? '★' : '☆'}</button></div></header>
+${artUrl(c.n, 'i2') ? `<figure class="lihui a-${c.a ? c.a[0] : 'x'}"><img src="${artUrl(c.n, 'i2')}" alt="${esc(c.n)}的立繪" decoding="async" fetchpriority="high" style="background:url(${artUrl(c.n, 'i0')}) center bottom / auto 100% no-repeat"><figcaption>${esc(c.n)}・角色立繪<span>圖片來自 GitHub 上的社群工具站 Kornblume</span></figcaption></figure>` : ''}
 ${arts.length ? `<figure class="keyart">${pic(arts[0].e.img, c.n + '・' + arts[0].e.name)}<figcaption>${esc(arts[0].e.name)}・官方${arts[0].e.id ? '卡池宣傳圖' : '公告配圖'}</figcaption></figure>` : ''}
 <div class="card"><dl class="dl">
   <dt>台版登場</dt><dd>${verLink(D, c.first)}　${ymd(D.VER[c.first].date)}<span class="muted small">${c.how === 'launch' ? '（公測就有；由常駐池的自選範圍推定）' : newIn ? '（維護公告的新增角色）' : '（第一次出現在卡池）'}</span></dd>

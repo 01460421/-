@@ -1,12 +1,20 @@
 import { AFF } from '../lib/data.js';
 import { DAY, status } from '../lib/time.js';
-import { esc, enc, aff, stars, filterChip, head, empty } from '../lib/ui.js';
+import { esc, enc, aff, stars, filterChip, head, empty, pic, artUrl } from '../lib/ui.js';
 
 export function charStats(D, c) {
   const bs = (c.banners || []).map(b => ({ ...b, e: D.EVT[b.id] })).filter(b => b.e).map(b => ({ ...b, sp: D.span(b.e) })).sort((a, b) => ((a.sp || {}).s || 0) - ((b.sp || {}).s || 0));
   const leads = bs.filter(b => b.lead);
   const last = leads.length ? leads[leads.length - 1] : bs[bs.length - 1];
   return { bs, leads, last };
+}
+/** 角色圖：最近一次主打卡池的宣傳圖 → 最近一次同池的卡池圖 → 最近一次衣著公告的配圖。 */
+export function charArt(D, c, st = charStats(D, c)) {
+  const pick = L => { for (let i = L.length - 1; i >= 0; i--) if (L[i].e.img) return L[i]; };
+  const b = pick(st.leads) || pick(st.bs);
+  if (b) return { img: b.e.img, cap: b.e.name, href: '#/e/' + enc(b.e.id), kind: b.lead ? '主打卡池宣傳圖' : '同池卡池宣傳圖' };
+  const o = D.outfits.filter(o => o.char === c.n && o.img).pop();
+  return o ? { img: o.img, cap: '衣著「' + o.name + '」', href: '#/v/' + enc(o.ver), kind: '衣著公告配圖' } : null;
 }
 export default {
   render({ D, q, now, store }) {
@@ -19,7 +27,8 @@ export default {
     const card = c => {
       const { leads, last } = st.get(c.n), ago = last && last.sp ? Math.floor((now - last.sp.s) / DAY) : null, fav = store.isFav('c', c.n);
       const liveNow = st.get(c.n).bs.some(b => status(b.sp, now) === 'live');
-      return `<div class="card cc">${aff(c.a, true)}<div><h3><a href="#/c/${enc(c.n)}">${esc(c.n)}</a></h3>${stars(c.r)}</div>
+      const art = charArt(D, c, st.get(c.n)), por = artUrl(c.n, 'i0');
+      return `<div class="card cc has-art"><a class="cart${por ? ' por a-' + (c.a ? c.a[0] : 'x') : art ? '' : ' ph'}" href="#/c/${enc(c.n)}" tabindex="-1" aria-hidden="true">${por ? `${art ? `<img class="bg" src="${esc(art.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}<img class="fg" src="${por}" alt="" loading="lazy" decoding="async">` : art ? pic(art.img, '') : `<span>${esc([...c.n.replace(/[《》]/g, '')][0])}</span><small>還沒有這位角色的圖</small>`}</a>${aff(c.a, true)}<div><h3><a href="#/c/${enc(c.n)}">${esc(c.n)}</a></h3>${stars(c.r)}</div>
 <div class="meta">${liveNow ? '<span class="tag live">卡池中</span>' : ''}${c.ltd ? '<span class="tag ltd">限定</span>' : ''}${c.pool ? '<span class="tag">常駐池</span>' : ''}<span>${esc(c.first)} ${c.how === 'launch' ? '開服' : '登場'}</span>${c.r >= 5 ? `<span>${leads.length ? '主打 ' + leads.length + ' 次' : c.banners.length ? '同池 ' + c.banners.length + ' 次' : '沒上過限時卡池'}</span>` : ''}${ago != null && !liveNow ? `<span>${ago >= 0 ? '上次 ' + ago + ' 天前' : '即將登場'}</span>` : ''}<button class="star" type="button" data-fav="c:${esc(c.n)}" aria-pressed="${fav}" aria-label="收藏${esc(c.n)}">${fav ? '★' : '☆'}</button></div></div>`;
     };
     return `${head('角色圖鑑', '從維護公告的「新增角色」與每個卡池整理出來。靈感取自公告的括號標示；公測就有的六星從常駐池的自選範圍推定。')}

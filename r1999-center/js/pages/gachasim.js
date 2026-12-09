@@ -18,7 +18,7 @@ export default {
     const upRate = ups.length >= 2 ? MODEL.upRate2 : MODEL.upRate, spark = b && isLimited(b) && /巡遊|週年|度朔/.test(b.btype || '');
     const choices = D.banners.filter(e => upCount(e)).slice().reverse().slice(0, 60);
     const luck = S.n6 ? (S.total / S.n6) : null;
-    return `${head('抽卡模擬', '照官方機率模型模擬徵集：天井、UP 機率與大保底都和真的一樣。結果只存在這台裝置；填種子可以重現同一串結果，方便和朋友比。')}
+    return `${head('抽卡模擬', '照官方機率模型模擬徵集：保底、UP 機率與大保底都和真的一樣。結果只存在這台裝置；填種子可以重現同一串結果，方便和朋友比。')}
 <div class="card"><div class="filters" style="margin:0">
   <select class="field" id="sim-b" aria-label="卡池">${choices.map(e => `<option value="${esc(e.id)}"${b && e.id === b.id ? ' selected' : ''}>${esc(e.ver)}・${esc(e.name)}（${esc((e.chars || []).filter(c => c.r === 6).map(c => c.n).join('、'))}）</option>`).join('')}</select>
   <input class="field" id="sim-seed" type="number" placeholder="種子（可留空）" value="${S.seed == null ? '' : S.seed}" aria-label="亂數種子">

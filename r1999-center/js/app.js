@@ -4,7 +4,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc } from './lib/ui.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -15,7 +15,7 @@ export const PAGES = {
   banners:  ['卡池列表', '每一個徵集：主打六星與同池五星、自選範圍、限定與復刻、剩餘時間；可依類型與靈感篩選', '✦', 'banners'],
   forecast: ['版本預測', '照過去的更新節奏預測未來四個版本的開始日，逐期回測的命中率與誤差，以及預測的卡池檔期', '⌁', 'forecast'],
   plan:     ['存雨滴規劃', '填目前的雨滴、徵集券、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '◎', 'plan'],
-  pity:     ['天井計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '∿', 'pity'],
+  pity:     ['保底計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '∿', 'pity'],
   gachasim: ['抽卡模擬', '照官方機率模型模擬單抽與十連，記錄出貨、墊抽與歪的次數；可用種子重現同一串結果', '❖', 'gachasim'],
   chars:    ['角色圖鑑', '每位角色的星級、靈感、台版登場版本、上過的卡池與衣著；可依最久沒上卡池排序', '☺', 'chars'],
   outfits:  ['衣著圖鑑', '各版衣著上新的衣著、角色、系列與售價', '♔', 'outfits'],
@@ -30,6 +30,9 @@ export const PAGES = {
   // 子頁（不在側欄）
   e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'],
 };
+// 頁首的英文小標（1920 年代刊物式的欄目名），只是裝飾，螢幕閱讀器略過。
+const KICK = { home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
+const ROMAN = n => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((o, [v, r]) => { while (n >= v) { o += r; n -= v; } return o; }, '');
 export const NAV = [
   ['主頁', ['home']],
   ['即時資訊', ['news', 'calendar', 'events', 'banners']],
@@ -80,6 +83,8 @@ async function render(keepScroll) {
     view.innerHTML = html || notFound();
     if (m.mount) m.mount(ctx, view);
     if (focus) { const el = view.querySelector(`[data-q="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== 'number') el.setSelectionRange(el.value.length, el.value.length); } }
+    const ph = view.querySelector('.page-h h1');
+    if (ph && KICK[r.page]) { const i = Object.keys(PAGES).indexOf(r.page) + 1; ph.insertAdjacentHTML('beforebegin', `<span class="kicker" aria-hidden="true">${i && i < 20 ? `<em>Nº ${ROMAN(i)}</em>` : ''}${KICK[r.page]}</span>`); }
     const h1 = view.querySelector('h1');
     document.title = (r.page === 'home' ? '' : (h1 ? h1.textContent.trim() + '｜' : '')) + '司辰資源中心｜重返未來：1999 台版';
   } catch (err) {

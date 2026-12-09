@@ -279,3 +279,41 @@ html.noimg .thc { display: none; }
   .row .th img { object-position: 30% center; }
   .hero-art { inset: 0; } .hero-art img { opacity: .28; -webkit-mask-image: none; mask-image: none; }
 }
+/* 角色卡：上方放角色圖（卡池宣傳圖或衣著配圖） */
+.cc.has-art { padding-top: 0; overflow: hidden; }
+.cc .cart { grid-column: 1 / -1; display: block; margin: 0 -16px 8px; aspect-ratio: 16 / 8; overflow: hidden; background: var(--panel); border-bottom: 1px solid var(--line); }
+.cc .cart .pic { display: block; width: 100%; height: 100%; border-radius: 0; }
+.cc .cart img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 18%; transition: transform .35s ease; }
+.cc.has-art:hover .cart img { transform: scale(1.04); }
+html.noimg .cc .cart { display: none; } html.noimg .cc.has-art { padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .cc .cart img { transition: none; } }
+.cc .cart.ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), repeating-linear-gradient(45deg, transparent 0 9px, color-mix(in srgb, var(--accent) 7%, transparent) 9px 10px), var(--panel); color: var(--accent-ink); }
+.cc .cart.ph span { font: 900 46px/1 var(--font-h); opacity: .55; }
+.cc .cart.ph small { font-size: 11px; color: var(--mute); letter-spacing: .06em; }
+html.noimg .cc .cart.ph { display: none; }
+/* 角色卡：左側是直式卡面（GitHub 的 Kornblume），背後是那位角色的卡池宣傳圖 */
+.cc.has-art { grid-template-columns: 96px auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding: 0 14px 0 0; gap: 2px 12px; min-height: 196px; align-items: center; }
+.cc.has-art .cart { grid-column: 1; grid-row: 1 / -1; align-self: stretch; margin: 0; aspect-ratio: auto; height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
+.cc.has-art > .aff { grid-column: 2; grid-row: 1; align-self: end; margin-top: 14px; }
+.cc.has-art > div:not(.meta) { grid-column: 3; grid-row: 1; align-self: end; margin-top: 14px; }
+.cc.has-art .meta { grid-column: 2 / -1; grid-row: 3; padding-bottom: 12px; align-self: end; }
+.cc .cart.por { position: relative; overflow: hidden; background: radial-gradient(120% 70% at 50% 100%, color-mix(in srgb, var(--acol, var(--accent)) 38%, var(--panel)), var(--panel) 75%); }
+.cc .cart.por .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 20%; opacity: .35; filter: saturate(.8) blur(2px); transform: scale(1.1); }
+.cc .cart.por .fg { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); z-index: 1; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35)); transition: transform .35s ease; }
+.cc.has-art:hover .cart.por .fg { transform: translateX(-50%) scale(1.04); transform-origin: bottom; }
+.cc.has-art .cart:not(.por) .pic img { object-position: 62% 20%; }
+.cc .cart.a-星 { --acol: var(--a-star); } .cc .cart.a-木 { --acol: var(--a-wood); } .cc .cart.a-岩 { --acol: var(--a-rock); } .cc .cart.a-獸 { --acol: var(--a-beast); } .cc .cart.a-靈 { --acol: var(--a-spirit); } .cc .cart.a-智 { --acol: var(--a-mind); }
+.ch.has-av { padding-left: 2px; } .ch .av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: var(--panel); flex: none; border: 1px solid var(--line); }
+html.noimg .ch .av { display: none; }
+/* 角色詳情：頭像與立繪 */
+.cav { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; background: var(--panel); border: 2px solid var(--acol, var(--accent)); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
+.lihui { position: relative; margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: radial-gradient(70% 90% at 50% 60%, color-mix(in srgb, var(--acol, var(--accent)) 22%, var(--panel)), var(--panel) 75%); display: flex; justify-content: center; min-height: 240px; }
+.lihui img { display: block; width: 100%; max-width: 640px; max-height: 620px; height: auto; object-fit: contain; }
+.lihui figcaption { position: absolute; left: 12px; bottom: 10px; font: 700 15px/1.3 var(--font-h); color: var(--ink); text-shadow: 0 1px 6px var(--bg); }
+.lihui figcaption span { display: block; font: 400 11px/1.4 var(--font); color: var(--mute); }
+.a-星.cav, .lihui.a-星 { --acol: var(--a-star); } .a-木.cav, .lihui.a-木 { --acol: var(--a-wood); } .a-岩.cav, .lihui.a-岩 { --acol: var(--a-rock); } .a-獸.cav, .lihui.a-獸 { --acol: var(--a-beast); } .a-靈.cav, .lihui.a-靈 { --acol: var(--a-spirit); } .a-智.cav, .lihui.a-智 { --acol: var(--a-mind); }
+html.noimg .lihui, html.noimg .cav { display: none; }
+@media (max-width: 640px) {
+  .grid:has(> .cc.has-art) { grid-template-columns: 1fr; }
+  .cc.has-art { grid-template-columns: 82px auto minmax(0, 1fr); min-height: 168px; }
+}
