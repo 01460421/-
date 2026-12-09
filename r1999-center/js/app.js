@@ -1,0 +1,215 @@
+// 司辰資源中心：路由、側欄、搜尋、時鐘與全站的事件處理。頁面在 js/pages/，進頁才載入。
+import { load, curVer, KIND } from './lib/data.js';
+import { store } from './lib/store.js';
+import { clock, dur, ymd } from './lib/time.js';
+import { esc, enc } from './lib/ui.js';
+
+export const VERSION = '0.1.0';
+
+/* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
+export const PAGES = {
+  home:     ['首頁', '目前版本與下一版倒數、進行中與即將開放的卡池、活動、最新公告', '⌂', 'home'],
+  news:     ['官方公告', '台版官網的每一則公告：依類別、年份、關鍵字篩選，連到官網原文；還沒整理進來的新公告會即時標出', '✉', 'news'],
+  calendar: ['活動日曆', '甘特時間軸：版本內的主線、活動、卡池、福利與點唱機，今天的位置，未來版本的預測卡池檔期', '▤', 'calendar'],
+  events:   ['活動列表', '每一版「版本活動一覽」拆出來的活動：時間、開啟條件、獎勵、包含的小活動', '◷', 'events'],
+  banners:  ['卡池列表', '每一個徵集：主打六星與同池五星、自選範圍、限定與復刻、剩餘時間；可依類型與靈感篩選', '✦', 'banners'],
+  forecast: ['版本預測', '照過去的更新節奏預測未來四個版本的開始日，逐期回測的命中率與誤差，以及預測的卡池檔期', '⌁', 'forecast'],
+  plan:     ['存雨滴規劃', '填目前的雨滴、徵集券、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '◎', 'plan'],
+  pity:     ['天井計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '∿', 'pity'],
+  gachasim: ['抽卡模擬', '照官方機率模型模擬單抽與十連，記錄出貨、墊抽與歪的次數；可用種子重現同一串結果', '❖', 'gachasim'],
+  chars:    ['角色圖鑑', '每位角色的星級、靈感、台版登場版本、上過的卡池與衣著；可依最久沒上卡池排序', '☺', 'chars'],
+  outfits:  ['衣著圖鑑', '各版衣著上新的衣著、角色、系列與售價', '♔', 'outfits'],
+  packs:    ['禮包圖鑑', '櫃員機禮包的售價、限購、內容與上架時間，可依價位與內容搜尋', '¤', 'packs'],
+  versions: ['版本總覽', '台版從公測到現在的每一個版本：開始日、長度、新角色、新心相、維護補償與活動數', '☰', 'versions'],
+  favs:     ['我的收藏', '星號收藏的角色與卡池，加上它們現在的狀態與下一次可能出現的時間', '★', 'favs'],
+  settings: ['設定', '顯示版本與深淺色、首頁區塊、側欄、資料備份與還原', '⚙', 'settings'],
+  whatsnew: ['功能介紹', '本站所有功能一覽：依分類瀏覽或搜尋，點了直接前往', '✧', 'whatsnew'],
+  updates:  ['更新紀錄', '網站每一次的功能新增與修正', '↻', 'updates'],
+  status:   ['系統狀態', '資料的更新時間、官網連線與即時公告服務是否正常', '◉', 'status'],
+  about:    ['關於與資料來源', '資料從哪裡來、時間怎麼算、機率模型的依據、已知限制與權利聲明', 'ⓘ', 'about'],
+  // 子頁（不在側欄）
+  e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'],
+};
+export const NAV = [
+  ['主頁', ['home']],
+  ['即時資訊', ['news', 'calendar', 'events', 'banners']],
+  ['預測與規劃', ['forecast', 'plan', 'pity', 'gachasim']],
+  ['圖鑑', ['chars', 'outfits', 'packs', 'versions']],
+  ['我的', ['favs', 'settings']],
+  ['關於本站', ['whatsnew', 'updates', 'status', 'about']],
+];
+const PARENT = { e: 'events', c: 'chars', v: 'versions' };
+const BNAV = [['home', '首頁'], ['calendar', '日曆'], ['banners', '卡池'], ['plan', '規劃']];
+const SKINS = [['classic', '原版'], ['literary', '文青版'], ['storm', '暴雨版']];
+
+const $ = s => document.querySelector(s);
+const view = $('#view');
+let D = null, LIVE = null;
+const mods = {};
+
+/* ---------- 路由 ---------- */
+export function parse(hash = location.hash) {
+  const h = decodeURIComponent(hash.replace(/^#\/?/, ''));
+  const [path, qs] = h.split('?');
+  const parts = path.split('/').filter(Boolean);
+  return { page: parts[0] || 'home', arg: parts.slice(1).join('/'), q: new URLSearchParams(qs || '') };
+}
+export function go(page, arg, q) {
+  const qs = q && q.toString();
+  location.hash = '#/' + (page === 'home' ? '' : page) + (arg ? '/' + enc(arg) : '') + (qs ? '?' + qs : '');
+}
+function setQ(k, v) {
+  const r = parse();
+  if (v === '' || v == null) r.q.delete(k); else r.q.set(k, v);
+  history.replaceState(null, '', '#/' + (r.page === 'home' ? '' : r.page) + (r.arg ? '/' + enc(r.arg) : '') + (r.q.toString() ? '?' + r.q : ''));
+  render(true);
+}
+
+let renderSeq = 0, lastKey = '';
+async function render(keepScroll) {
+  const r = parse(), seq = ++renderSeq;
+  const meta = PAGES[r.page];
+  const key = r.page + '/' + r.arg;
+  if (!meta) { view.innerHTML = notFound(); paintNav(r.page); return; }
+  try {
+    const m = mods[meta[3]] || (mods[meta[3]] = (await import(`./pages/${meta[3]}.js?v=${VERSION}`)).default);
+    if (seq !== renderSeq) return;
+    const ctx = { D, q: r.q, arg: r.arg, page: r.page, now: Date.now(), store, setQ, go, live: liveNews, PAGES, NAV, applySkin };
+    const focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.q;
+    const html = m.render(ctx);
+    view.innerHTML = html || notFound();
+    if (m.mount) m.mount(ctx, view);
+    if (focus) { const el = view.querySelector(`[data-q="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== 'number') el.setSelectionRange(el.value.length, el.value.length); } }
+    const h1 = view.querySelector('h1');
+    document.title = (r.page === 'home' ? '' : (h1 ? h1.textContent.trim() + '｜' : '')) + '司辰資源中心｜重返未來：1999 台版';
+  } catch (err) {
+    console.error(err);
+    view.innerHTML = `<div class="empty"><b>這一頁載入失敗</b><p>${esc(err.message)}。重新整理通常就會好；一直失敗的話，請到<a href="#/status">系統狀態</a>看看。</p></div>`;
+  }
+  paintNav(r.page);
+  if (key !== lastKey && !keepScroll) { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
+  lastKey = key;
+  document.body.classList.remove('nav-open');
+}
+const notFound = () => '<div class="empty"><b>這一頁不存在</b><p>可能是網址打錯了，或是資料已經更新。<a href="#/">回到首頁</a></p></div>';
+
+/* ---------- 側欄 ---------- */
+function paintNav(page) {
+  const cur = PARENT[page] || page, closed = store.get('navClosed') || [];
+  $('#nav').innerHTML = NAV.map(([label, ids]) => `<div class="nav-g${closed.includes(label) ? ' closed' : ''}"><button type="button" data-navg="${esc(label)}" aria-expanded="${!closed.includes(label)}">${esc(label)}</button>${ids.map(id => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}><i aria-hidden="true">${PAGES[id][2]}</i>${esc(PAGES[id][0])}${id === 'favs' && store.get('favs').length ? `<span class="nb">${store.get('favs').length}</span>` : ''}</a>`).join('')}</div>`).join('');
+  $('#bnav').innerHTML = BNAV.map(([id, n]) => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}><i aria-hidden="true">${PAGES[id][2]}</i>${n}</a>`).join('') + `<button type="button" data-act="menu"><i aria-hidden="true">☰</i>更多</button>`;
+  const grp = NAV.find(g => g[1].includes(cur));
+  $('#crumb').innerHTML = (grp && grp[0] !== '主頁' ? esc(grp[0]) + ' › ' : '') + `<b>${esc((PAGES[page] || PAGES.home)[0])}</b>`;
+}
+
+/* ---------- 時鐘：台北時間、目前版本、下一版倒數 ---------- */
+function tick() {
+  if (!D) return;
+  const now = Date.now(), c = clock(now), { cur, next } = curVer(D, now);
+  const ns = next ? D.verStart(next) : null;
+  $('#clock').innerHTML = `<span>台北 <b>${c.md}（${c.wd}）${c.hm}</b></span><span class="cv">版本 <b>${esc(cur.id)}</b></span>${next ? `<span class="cd">${esc(next.id)} <b>${ns > now ? dur(ns - now) : '更新中'}</b></span>` : ''}`;
+}
+
+/* ---------- 官網即時公告（/api/news，失敗就只用整理好的資料） ---------- */
+function liveNews() {
+  if (!LIVE) LIVE = fetch('/api/news', { headers: { accept: 'application/json' } }).then(r => r.ok ? r.json() : null).then(j => j && Array.isArray(j.items) ? j.items : []).catch(() => []);
+  return LIVE;
+}
+
+/* ---------- 搜尋 ---------- */
+let IDX = [];
+function buildIndex() {
+  IDX = [
+    ...Object.entries(PAGES).filter(([, p]) => p[1]).map(([id, p]) => ({ ty: '頁面', t: p[0], s: p[1], h: '#/' + (id === 'home' ? '' : id), w: -2 })),
+    ...D.vers.map(v => ({ ty: '版本', t: v.id + ' ' + v.name, s: ymd(v.date) + ' 開始', h: '#/v/' + enc(v.id), w: -1 })),
+    ...D.chars.map(c => ({ ty: '角色', t: c.n, s: (c.r ? c.r + ' 星' : '') + (c.a ? '・' + c.a : '') + '・' + c.first + ' 登場', h: '#/c/' + enc(c.n), w: -1 })),
+    ...D.events.map(e => ({ ty: KIND[e.kind] || '活動', t: e.name + (e.sub ? '・' + e.sub : ''), s: e.ver + (e.chars ? '・' + e.chars.map(c => c.n).join('、') : '') + (e.rewards ? '・' + e.rewards.slice(0, 3).join('、') : ''), h: '#/e/' + enc(e.id), w: 0 })),
+    ...D.outfits.map(o => ({ ty: '衣著', t: o.name, s: o.char + (o.series ? '・' + o.series : '') + '・' + o.ver, h: '#/outfits?q=' + enc(o.name), w: 0 })),
+    ...D.packs.map(p => ({ ty: '禮包', t: p.name, s: p.ver + (p.usd ? '・US$' + p.usd : '') + '・' + (p.items || '').slice(0, 40), h: '#/packs?v=' + enc(p.ver) + '&q=' + enc(p.name), w: 0 })),
+    ...D.posts.map(p => ({ ty: '公告', t: p.title, s: p.date, h: D.src(p.slug), ext: 1, w: 1 })),
+  ];
+}
+export function searchIn(idx, s, limit = 50) {
+  s = s.trim(); if (!s) return [];
+  const words = s.split(/\s+/);
+  const hits = [];
+  for (const x of idx) {
+    const hay = x.t + ' ' + x.s;
+    if (!words.every(w => hay.includes(w))) continue;
+    const i = x.t.indexOf(words[0]);
+    hits.push({ x, sc: (i === 0 ? 0 : i > 0 ? 1 : 3) + x.w + x.t.length / 100 });
+  }
+  return hits.sort((a, b) => a.sc - b.sc).slice(0, limit).map(h => h.x);
+}
+const dlg = $('#search'), qi = $('#q'), qr = $('#qr');
+let sel = 0;
+function doSearch() {
+  const s = qi.value.trim();
+  if (!s) { qr.innerHTML = '<li class="muted small" style="padding:10px">輸入角色、卡池、活動、禮包、公告或頁面的名字；可以用空白分開多個關鍵字。</li>'; return; }
+  const words = s.split(/\s+/), mk = str => { let h = esc(str); words.forEach(w => { h = h.split(esc(w)).join(`<mark>${esc(w)}</mark>`); }); return h; };
+  sel = 0;
+  qr.innerHTML = searchIn(IDX, s).map((x, i) => `<li><a href="${esc(x.h)}"${x.ext ? ' target="_blank" rel="noopener"' : ''} class="${i === 0 ? 'on' : ''}"><span class="ty">${esc(x.ty)}</span><span>${mk(x.t)}<span class="sub">${mk(x.s)}</span></span></a></li>`).join('') || '<li class="muted small" style="padding:10px">找不到。</li>';
+}
+function openSearch() { if (!dlg.open) { dlg.showModal(); qi.value = ''; doSearch(); qi.focus(); } }
+
+/* ---------- 全站事件 ---------- */
+function bind() {
+  window.addEventListener('hashchange', () => render());
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    const act = t.closest('[data-act]');
+    if (act) {
+      const a = act.dataset.act;
+      if (a === 'menu') document.body.classList.toggle('nav-open');
+      if (a === 'search') openSearch();
+      if (a === 'skin') { const i = SKINS.findIndex(s => s[0] === (store.get('skin') || 'classic')); applySkin(SKINS[(i + 1) % SKINS.length][0]); render(true); }
+      return;
+    }
+    if (document.body.classList.contains('nav-open') && !t.closest('#side')) { document.body.classList.remove('nav-open'); return; }
+    const g = t.closest('[data-navg]');
+    if (g) { const l = g.dataset.navg, c = store.get('navClosed') || []; store.set('navClosed', c.includes(l) ? c.filter(x => x !== l) : c.concat(l)); paintNav(parse().page); return; }
+    const fav = t.closest('[data-fav]');
+    if (fav) { const [ty, ...id] = fav.dataset.fav.split(':'); store.toggleFav(ty, id.join(':')); render(true); return; }
+    const k = t.closest('button[data-k]');
+    if (k && view.contains(k)) setQ(k.dataset.k, k.getAttribute('aria-pressed') === 'true' && !k.dataset.sticky ? '' : k.dataset.v);
+  });
+  let tmr;
+  view.addEventListener('input', ev => {
+    const el = ev.target.closest('[data-q]'); if (!el) return;
+    clearTimeout(tmr);
+    tmr = setTimeout(() => setQ(el.dataset.q, el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value.trim()), el.tagName === 'SELECT' || el.type === 'checkbox' ? 0 : 300);
+  });
+  qi.addEventListener('input', doSearch);
+  qi.addEventListener('keydown', ev => {
+    const as = [...qr.querySelectorAll('a')];
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); if (!as.length) return; as[sel] && as[sel].classList.remove('on'); sel = (sel + (ev.key === 'ArrowDown' ? 1 : -1) + as.length) % as.length; as[sel].classList.add('on'); as[sel].scrollIntoView({ block: 'nearest' }); }
+    if (ev.key === 'Enter') { ev.preventDefault(); const a = as[sel]; if (a) { if (a.target) window.open(a.href, '_blank', 'noopener'); else location.hash = a.getAttribute('href'); dlg.close(); } }
+  });
+  qr.addEventListener('click', ev => { if (ev.target.closest('a')) dlg.close(); });
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+  document.addEventListener('keydown', ev => {
+    if ((ev.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) || ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k')) { ev.preventDefault(); openSearch(); }
+    if (ev.key === 'Escape') document.body.classList.remove('nav-open');
+  });
+}
+export function applySkin(skin, theme) {
+  const r = document.documentElement;
+  if (skin) { store.set('skin', skin); if (skin === 'classic') delete r.dataset.skin; else r.dataset.skin = skin; }
+  if (theme) { store.set('theme', theme); if (theme === 'auto') delete r.dataset.theme; else r.dataset.theme = theme; }
+  const s = SKINS.find(x => x[0] === (store.get('skin') || 'classic'));
+  $('#skin-lbl').textContent = s ? s[1] : '原版';
+}
+export { SKINS };
+
+/* ---------- 啟動 ---------- */
+(async function boot() {
+  bind(); applySkin();
+  try { D = await load('data/', VERSION); }
+  catch (err) { view.innerHTML = `<div class="empty"><b>資料載入失敗</b><p>${esc(err.message)}。請重新整理；一直失敗的話可能是網路或本站暫時有問題。</p></div>`; return; }
+  buildIndex(); tick(); setInterval(tick, 30e3);
+  $('#foot-meta').textContent = `資料整理於 ${D.meta.built}（台北時間），共 ${D.meta.posts} 則公告，最新一則 ${D.meta.newest}。網站版本 ${VERSION}。`;
+  $('#side-foot').innerHTML = `資料 ${esc(D.meta.built)}<br>網站 v${VERSION}`;
+  store.set('lastVisit', Date.now());
+  await render();
+  window.__center = { D, store, parse, searchIn: s => searchIn(IDX, s), VERSION };
+})();

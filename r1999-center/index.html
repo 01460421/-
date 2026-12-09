@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>司辰資源中心｜重返未來：1999 台版資訊整合</title>
+<meta name="description" content="非官方的《重返未來：1999》台版資源中心：官方公告、活動日曆、卡池、角色、版本預測、存雨滴規劃、天井計算與抽卡模擬，全部以台北時間計算。">
+<meta name="theme-color" content="#10201c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<link rel="stylesheet" href="css/app.css?v=0.1.0">
+<script src="js/boot.js?v=0.1.0"></script>
+</head>
+<body>
+<a class="skip" href="#view">跳到內容</a>
+<div class="rainfx" aria-hidden="true"></div>
+<div class="shell">
+  <aside class="side" id="side" aria-label="網站導覽">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 6v10l6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 27l3-5M12 29l3-5M19 29l3-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></svg>
+      <span><b>司辰資源中心</b><small>重返未來：1999 台版</small></span>
+    </a>
+    <nav id="nav"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="ibtn menu" type="button" data-act="menu" aria-label="開啟選單" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="crumb" id="crumb"></div>
+      <div class="clock" id="clock" aria-live="off"></div>
+      <button class="ibtn" type="button" data-act="search" aria-label="搜尋（快捷鍵 /）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">搜尋</span><kbd>/</kbd></button>
+      <button class="ibtn" type="button" data-act="skin" aria-label="切換顯示版本"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg><span class="lbl" id="skin-lbl">原版</span></button>
+    </header>
+    <main id="view" tabindex="-1"><div class="empty">資料載入中…</div></main>
+    <footer class="foot">
+      <p>非官方的同好資源站。資料整理自《重返未來：1999》台版官網的公開公告，每一筆都附上原公告連結；遊戲內容的權利屬於深藍互動（Bluepoch）與台版代理魔塊遊戲（Mover Games）。</p>
+      <p id="foot-meta"></p>
+    </footer>
+  </div>
+</div>
+<nav class="bnav" id="bnav" aria-label="快速導覽"></nav>
+<dialog class="search" id="search" aria-label="全站搜尋">
+  <form method="dialog" class="search-in">
+    <input id="q" type="search" placeholder="搜尋頁面、角色、卡池、活動、禮包、公告…" autocomplete="off" aria-label="搜尋">
+    <button type="submit" aria-label="關閉">Esc</button>
+  </form>
+  <ol id="qr" class="qr"></ol>
+</dialog>
+<script type="module" src="js/app.js?v=0.1.0"></script>
+</body>
+</html>
