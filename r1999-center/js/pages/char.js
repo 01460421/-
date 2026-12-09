@@ -1,34 +1,102 @@
+// 角色詳情：仿遊戲角色介面的分頁——總覽、技能、養成、檔案、衣著、卡池。
 import { status, fmtSpan, ymd, DAY } from '../lib/time.js';
-import { esc, enc, aff, stars, chip, verLink, stTag, evRow, sec, pic, artUrl, affLogo } from '../lib/ui.js';
+import { esc, enc, aff, stars, chip, verLink, stTag, evRow, sec, pic, artUrl, affLogo, skinImg, sigImg, itemIcon, eqIcon, rareStars, skillText, tabs, empty } from '../lib/ui.js';
 import { charStats } from './chars.js';
 import { outfitTable } from './outfits.js';
 
+const fmtN = n => n >= 10000 ? (n / 10000).toFixed(n % 10000 ? 1 : 0) + ' 萬' : String(n);
+export const matCell = m => `<span class="mat r${m.r}" title="${esc(m.n)} ×${m.q}"><img src="${itemIcon(m.i)}" alt="" loading="lazy" decoding="async"><b>${fmtN(m.q)}</b><i>${esc(m.n)}</i></span>`;
+export function sumMats(rows) {
+  const t = {};
+  rows.forEach(r => r.m.forEach(m => { (t[m.n] = t[m.n] || { ...m, q: 0 }).q += m.q; }));
+  return Object.values(t).sort((a, b) => (a.n === '利齒子兒') - (b.n === '利齒子兒') || b.r - a.r || b.q - a.q);
+}
+const para = s => esc(s).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
+function overview(D, c, h, G, now, ctx) {
+  const { bs, leads } = ctx.st;
+  const newIn = D.vers.find(v => v.new && v.new.chars.some(x => x[1] === c.n));
+  const lastLead = leads[leads.length - 1];
+  const gaps = leads.map(b => b.sp && b.sp.s).filter(Boolean), gapDays = gaps.slice(1).map((t, i) => Math.round((t - gaps[i]) / DAY));
+  const rec = h ? h.rec.map(id => G.EQ[id]).filter(Boolean) : [];
+  const prof = h && h.prof ? h.prof.split('\n').map(l => l.split('：')).filter(x => x.length > 1) : [];
+  return `<div class="char-ov">
+  <div class="card"><dl class="dl">
+    ${h ? `<dt>英文名</dt><dd>${esc(h.en)}</dd><dt>創傷類型</dt><dd><span class="dmg ${h.dmg.startsWith('現實') ? 'real' : 'ment'}">${esc(h.dmg)}</span></dd>${h.birthday ? `<dt>生日</dt><dd>${esc(h.birthday)}</dd>` : ''}${h.gender ? `<dt>性別</dt><dd>${esc(h.gender)}</dd>` : ''}${h.tag ? `<dt>定位</dt><dd>${h.tag.split(/[|｜]/).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</dd>` : ''}` : ''}
+    <dt>台版登場</dt><dd>${verLink(D, c.first)}　${ymd(D.VER[c.first].date)}<span class="muted small">${c.how === 'launch' ? '（公測就有）' : newIn ? '（維護公告的新增角色）' : '（第一次出現在卡池）'}</span></dd>
+    <dt>限時卡池</dt><dd>${bs.length ? `主打 ${leads.length} 次、同池 ${bs.length - leads.length} 次` : '沒有上過限時卡池'}</dd>
+    ${lastLead && lastLead.sp ? `<dt>上次主打</dt><dd>${Math.floor((now - lastLead.sp.s) / DAY)} 天前（${esc(lastLead.e.name)}）${gapDays.length ? `<span class="muted small">　歷次間隔 ${gapDays.join('、')} 天</span>` : ''}</dd>` : ''}
+  </dl></div>
+  ${prof.length ? `<div class="card exhibit"><h3>展品資訊</h3><dl class="dl">${prof.map(([k, ...v]) => `<dt>${esc(k)}</dt><dd>${esc(v.join('：'))}</dd>`).join('')}</dl></div>` : ''}
+  </div>
+  ${rec.length ? sec('推薦心相', `<div class="eq-row">${rec.map(e => eqCard(e)).join('')}</div>`, '遊戲內的推薦') : ''}
+  ${h && h.skills.length ? sec('技能一覽', `<div class="sk-mini">${h.skills.map(s => `<a href="#/c/${enc(c.n)}?tab=skill" class="${s.kind === '至終的儀式' ? 'ult' : ''}"><small>${esc(s.kind)}</small><b>${esc(s.name)}</b></a>`).join('')}</div>`) : ''}`;
+}
+export const eqCard = e => `<a class="eq r${e.rare}" href="#/p/${e.id}"><img src="${eqIcon(e)}" alt="" loading="lazy" decoding="async"><span><b>${esc(e.name)}</b>${rareStars(e.rare)}<small>${esc(e.skill)}</small></span></a>`;
+
+function skills(h) {
+  if (!h || !h.skills.length) return empty('還沒有這位角色的技能資料');
+  return `<div class="skills">${h.skills.map((s, i) => `<article class="skill${s.kind === '至終的儀式' ? ' ult' : ''}">
+  <header><span class="sk-no" data-n="${s.kind === '至終的儀式' ? '終' : ['Ⅰ', 'Ⅱ', 'Ⅲ'][i] || i + 1}"></span><div><small>${esc(s.kind)}</small><h3>${esc(s.name)}</h3></div></header>
+  <p class="sk-d">${skillText(s.desc)}</p>
+  ${s.low && s.low !== s.desc ? `<details><summary>一階的效果</summary><p class="sk-d">${skillText(s.low)}</p></details>` : ''}
+  ${s.art ? `<p class="sk-art">${esc(s.art)}</p>` : ''}
+</article>`).join('')}</div><p class="muted small">技能文字來自遊戲資料，${h.skills.some(s => s.low) ? '主文是三階（最高）效果，展開可看一階。' : ''}用 OpenCC 從簡體轉成繁體，用詞可能和台版不完全一樣。</p>`;
+}
+
+function growth(h) {
+  if (!h || !h.insight.length) return empty('還沒有這位角色的養成材料資料');
+  const ins = h.insight, res = h.reson;
+  const tbl = (rows, lbl) => `<div class="mat-tbl">${rows.map(r => `<div class="mat-row"><span class="lv">${lbl}${r.lv}</span><div class="mats">${r.m.map(matCell).join('')}</div></div>`).join('')}</div>`;
+  return `${sec('洞悉', tbl(ins, '洞悉 '), '一到三階')}
+  <div class="card mat-sum"><h3>洞悉全部完成，總共需要</h3><div class="mats">${sumMats(ins).map(matCell).join('')}</div></div>
+  ${res.length ? sec('共鳴', tbl(res, '共鳴 '), `共 ${res.length} 級`) + `<div class="card mat-sum"><h3>共鳴升到 ${res[res.length - 1].lv} 級，總共需要</h3><div class="mats">${sumMats(res).map(matCell).join('')}</div></div>` : ''}
+  <p class="muted small">材料資料來自 Kornblume。要一次算多位角色，請用<a href="#/materials">養成規劃</a>。</p>`;
+}
+
+function files(h) {
+  if (!h) return empty('還沒有這位角色的檔案');
+  const items = Object.values(h.items || {}).flat();
+  return `${h.stories.length ? sec('角色故事', `<div class="story">${h.stories.map((s, i) => `<details${i ? '' : ' open'}><summary><span class="sn">${String(i + 1).padStart(2, '0')}</span>${esc(s.t)}</summary><div class="prose">${para(s.x)}</div></details>`).join('')}</div>`) : ''}
+  ${items.length ? sec('隨身物品', `<div class="items">${items.map(x => `<div class="card it"><h3>${esc(x.t)}</h3><p>${esc(x.x)}</p></div>`).join('')}</div>`) : ''}`;
+}
+
+function wardrobe(D, c, h) {
+  const ofs = D.outfits.filter(o => o.char === c.n);
+  const sk = h ? h.skins.filter(s => s.img) : [];
+  return `${sk.length ? `<div class="skins">${sk.map(s => `<figure class="skin${s.bg ? ' has-bg' : ''}">${s.bg ? `<img class="sbg" src="${skinImg(s.id, 'bg')}" alt="" loading="lazy" decoding="async">` : ''}<img class="sfg" src="${skinImg(s.id)}" alt="${esc(c.n)}・${esc(s.name)}" loading="lazy" decoding="async"><figcaption><b>${esc(s.name)}</b><small>${esc(s.des)}</small></figcaption></figure>`).join('')}</div><p class="muted small">卡面與背景來自 GitHub 上的拆包素材庫（Reverse-1999-CN-Asset）。<a href="#/gallery?c=${enc(c.n)}">在美術館看大圖</a></p>` : ''}
+  ${ofs.length ? sec('台版上架紀錄', outfitTable(D, ofs)) : ''}
+  ${!sk.length && !ofs.length ? empty('還沒有這位角色的衣著資料') : ''}`;
+}
+
+function banners(D, c, now, st) {
+  const { bs, leads } = st;
+  let arts = (leads.length ? leads : bs).filter(b => b.e.img).slice().reverse();
+  const evs = D.events.filter(e => !['banner', 'outfit', 'shop'].includes(e.kind) && (e.name.startsWith(c.n + '·') || e.name.startsWith(c.n + '・') || (e.pick || []).includes(c.n) || (e.boost || []).includes(c.n)));
+  return `${bs.length ? sec('卡池紀錄', `<ol class="tl">${bs.slice().reverse().map(b => `<li class="${b.lead ? 'lead' : ''}"><a href="#/e/${enc(b.e.id)}"><b>${esc(b.e.name)}</b></a> <span class="tag k-banner">${esc(b.e.btype)}</span> ${stTag(status(b.sp, now))}<div class="when">${verLink(D, b.e.ver)}・${esc(fmtSpan(b.sp && b.sp.raw, true))}</div><div class="chs">${(b.e.chars || []).filter(x => x.n !== c.n).map(x => chip(D, x.n, '', x.r)).join('')}</div></li>`).join('')}</ol>`, '實心圓點＝主打') : empty('沒有上過限時卡池')}
+  ${arts.length ? sec('歷次卡池宣傳圖', `<div class="gallery">${arts.map(b => `<a href="#/e/${enc(b.e.id)}">${pic(b.e.img, b.e.name)}<span class="small">${esc(b.e.ver)}・${esc(b.e.name)}</span></a>`).join('')}</div>`, arts.length + ' 張') : ''}
+  ${evs.length ? sec('相關活動', `<div class="list">${evs.map(e => evRow(D, e, now)).join('')}</div>`) : ''}`;
+}
+
 export default {
-  render({ D, arg, now, store }) {
+  game: true,
+  render({ D, G, arg, q, now, store }) {
     const c = D.CHR[arg];
     if (!c) return '';
-    const { bs, leads } = charStats(D, c), fav = store.isFav('c', c.n);
-    const ofs = D.outfits.filter(o => o.char === c.n);
-    const evs = D.events.filter(e => !['banner', 'outfit', 'shop'].includes(e.kind) && (e.name.startsWith(c.n + '·') || e.name.startsWith(c.n + '・') || (e.pick || []).includes(c.n) || (e.boost || []).includes(c.n)));
-    const newIn = D.vers.find(v => v.new && v.new.chars.some(x => x[1] === c.n));
-    const gaps = leads.map(b => b.sp && b.sp.s).filter(Boolean);
-    const gapDays = gaps.slice(1).map((t, i) => Math.round((t - gaps[i]) / DAY));
-    const lastLead = leads[leads.length - 1];
-    let arts = (leads.length ? leads : bs).filter(b => b.e.img).slice().reverse();
-    if (!arts.length) { const seen = new Set(); arts = ofs.filter(o => o.img && !seen.has(o.img) && seen.add(o.img)).slice().reverse().map(o => ({ e: { id: '', img: o.img, name: '衣著「' + o.name + '」', ver: o.ver } })); }
+    const h = G.heroes[c.n], st = charStats(D, c), fav = store.isFav('c', c.n);
+    const tab = q.get('tab') || 'ov', A = c.a ? c.a[0] : 'x';
+    const T = [['ov', '總覽'], ['skill', '技能'], ['grow', '養成'], ['file', '檔案'], ['skin', '衣著', h ? h.skins.length : null], ['pool', '卡池', st.bs.length || null]];
+    const body = tab === 'skill' ? skills(h) : tab === 'grow' ? growth(h) : tab === 'file' ? files(h) : tab === 'skin' ? wardrobe(D, c, h) : tab === 'pool' ? banners(D, c, now, st) : overview(D, c, h, G, now, { st });
     return `<div class="crumb small"><a href="#/chars">角色圖鑑</a></div>
-<header class="page-h"><div style="display:flex;gap:14px;align-items:center">${artUrl(c.n, 'icon') ? `<img class="cav a-${c.a ? c.a[0] : 'x'}" src="${artUrl(c.n, 'icon')}" alt="" decoding="async">` : aff(c.a, true)}<div><h1>${esc(c.n)}</h1><p>${stars(c.r)} ${c.a ? aff(c.a) + ' 靈感：' + c.a.split('').join('＆') : '官方公告沒有標示靈感'}</p></div></div>
-<div class="meta">${c.ltd ? '<span class="tag ltd">限定</span>' : ''}${c.pool ? '<span class="tag">常駐池</span>' : ''}<button class="star" type="button" data-fav="c:${esc(c.n)}" aria-pressed="${fav}" aria-label="收藏">${fav ? '★' : '☆'}</button></div></header>
-${artUrl(c.n, 'i2') ? `<figure class="lihui a-${c.a ? c.a[0] : 'x'}"><img src="${artUrl(c.n, 'i2')}" alt="${esc(c.n)}的立繪" decoding="async" fetchpriority="high">${affLogo(c.a) ? `<img class="alogo" src="${affLogo(c.a)}" alt="靈感：${esc(c.a)}" decoding="async">` : ''}<figcaption>${esc(c.n)}・角色立繪<span>圖片來自 GitHub 上的社群工具站 Kornblume</span></figcaption></figure>` : ''}
-${arts.length ? `<figure class="keyart">${pic(arts[0].e.img, c.n + '・' + arts[0].e.name)}<figcaption>${esc(arts[0].e.name)}・官方${arts[0].e.id ? '卡池宣傳圖' : '公告配圖'}</figcaption></figure>` : ''}
-<div class="card"><dl class="dl">
-  <dt>台版登場</dt><dd>${verLink(D, c.first)}　${ymd(D.VER[c.first].date)}<span class="muted small">${c.how === 'launch' ? '（公測就有；由常駐池的自選範圍推定）' : newIn ? '（維護公告的新增角色）' : '（第一次出現在卡池）'}</span></dd>
-  <dt>限時卡池</dt><dd>${bs.length ? `主打 ${leads.length} 次、同池 ${bs.length - leads.length} 次` : '沒有出現在限時卡池的主打或同池名單'}</dd>
-  ${lastLead && lastLead.sp ? `<dt>上次主打</dt><dd>${Math.floor((now - lastLead.sp.s) / DAY)} 天前（${esc(lastLead.e.name)}）${gapDays.length ? `<span class="muted small">　歷次間隔 ${gapDays.join('、')} 天</span>` : ''}</dd>` : ''}
-</dl></div>
-${bs.length ? sec('卡池紀錄', `<ol class="tl">${bs.slice().reverse().map(b => `<li class="${b.lead ? 'lead' : ''}"><a href="#/e/${enc(b.e.id)}"><b>${esc(b.e.name)}</b></a> <span class="tag k-banner">${esc(b.e.btype)}</span> ${stTag(status(b.sp, now))}<div class="when">${verLink(D, b.e.ver)}・${esc(fmtSpan(b.sp && b.sp.raw, true))}</div><div class="chs">${(b.e.chars || []).filter(x => x.n !== c.n).map(x => chip(D, x.n, '', x.r)).join('')}</div></li>`).join('')}</ol>`, '實心圓點＝主打') : ''}
-${arts.length > 1 ? sec(arts[0].e.id ? '歷次卡池宣傳圖' : '衣著公告配圖', `<div class="gallery">${arts.map(b => `<a href="${b.e.id ? '#/e/' + enc(b.e.id) : '#/v/' + enc(b.e.ver)}">${pic(b.e.img, b.e.name)}<span class="small">${esc(b.e.ver)}・${esc(b.e.name)}</span></a>`).join('')}</div>`, arts.length + ' 張') : ''}
-${ofs.length ? sec('衣著', outfitTable(D, ofs)) : ''}
-${evs.length ? sec('相關活動', `<div class="list">${evs.map(e => evRow(D, e, now)).join('')}</div>`) : ''}`;
+<section class="char-hero a-${A}${tab === 'ov' ? '' : ' compact'}">${h && h.sig ? `<img class="sig" src="${sigImg(h.sig)}" alt="" decoding="async">` : ''}
+  ${artUrl(c.n, 'i2') ? `<figure class="lihui"><img src="${artUrl(c.n, 'i2')}" alt="${esc(c.n)}的立繪" decoding="async" fetchpriority="high"></figure>` : '<div class="lihui ph"></div>'}
+  <header class="page-h"><div>
+    <h1>${esc(c.n)}</h1>${h ? `<p class="en">${esc(h.en)}</p>` : ''}
+    <p class="ch-meta">${stars(c.r)}${c.a ? `<span class="ch-aff">${affLogo(c.a) ? `<img src="${affLogo(c.a)}" alt="" decoding="async">` : aff(c.a, true)}${esc(c.a)}靈感</span>` : ''}${h ? `<span class="dmg ${h.dmg.startsWith('現實') ? 'real' : 'ment'}">${esc(h.dmg)}</span>` : ''}</p>
+    <p class="meta">${c.ltd ? '<span class="tag ltd">限定</span>' : ''}${c.pool ? '<span class="tag">常駐池</span>' : ''}<button class="star" type="button" data-fav="c:${esc(c.n)}" aria-pressed="${fav}" aria-label="收藏">${fav ? '★' : '☆'}</button></p>
+  </div></header>
+</section>
+${tabs(T, tab)}
+<div class="tab-body">${body}</div>`;
   },
 };

@@ -70,3 +70,17 @@ ${marks.map(mk => `<line class="mark ${mk.cls || ''}" x1="${X(mk.x)}" x2="${X(mk
 ${series.map(s => `<path class="${s.cls || 'ln'}" d="${path(s.pts)}${s.area ? `L${X(s.pts[s.pts.length - 1][0])} ${Y(yMin)}L${X(s.pts[0][0])} ${Y(yMin)}Z` : ''}"/>`).join('')}
 </svg>`;
 }
+
+/* 遊戲素材（GitHub 上的拆包資料，熱連結，不存進 repo）。 */
+export const CN = 'https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/0d58a3479ea7ebe8641bd54d010e6701253da4d0/singlebg';
+export const KBI = 'https://windbow27.github.io/kornblume/images/items/icon';
+export const skinImg = (id, kind = 'store') => kind === 'store' ? `${CN}/store/skin/${id}.png` : kind === 'bg' ? `${CN}/characterskin/live2dbg/${id}.png` : `${CN}/headicon_middle/${id}.png`;
+export const sigImg = s => s ? `${CN}/signature/${s}.png` : '';
+export const itemIcon = i => `${KBI}/${i}.webp`;
+export const eqIcon = e => `${CN}/equipment/icon/${e.icon}.png`;
+export const eqArt = (e, n = 1) => `${CN}/handbook/equip/${e.icon}${n}.png`;
+export const rareStars = r => `<span class="stars" aria-label="${r + 1} 星">${'★'.repeat(r + 1)}</span>`;
+/* 技能說明裡的【狀態】與百分比，標出來比較好讀。 */
+export const skillText = s => esc(s).replace(/【([^】]{1,12})】/g, '<b class="kw">【$1】</b>').replace(/(\d+(?:\.\d+)?%)/g, '<b class="num">$1</b>');
+/* 分頁：[id, 名稱]；目前分頁從網址 ?tab= 讀。 */
+export const tabs = (list, cur) => `<nav class="tabs" role="tablist" data-def="${list[0][0]}">${list.map(([id, n, c]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === cur}">${esc(n)}${c != null ? `<small>${c}</small>` : ''}</button>`).join('')}</nav>`;

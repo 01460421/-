@@ -4,7 +4,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc } from './lib/ui.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -16,8 +16,11 @@ export const PAGES = {
   forecast: ['版本預測', '照過去的更新節奏預測未來四個版本的開始日，逐期回測的命中率與誤差，以及預測的卡池檔期', '⌁', 'forecast'],
   plan:     ['存雨滴規劃', '填目前的雨滴、徵集券、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '◎', 'plan'],
   pity:     ['保底計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '∿', 'pity'],
+  materials: ['養成規劃', '勾選角色和目標洞悉、共鳴等級，算出總共要多少材料與利齒子兒，並列出每種材料的用途', '⚒', 'materials'],
   gachasim: ['抽卡模擬', '照官方機率模型模擬單抽與十連，記錄出貨、墊抽與歪的次數；可用種子重現同一串結果', '❖', 'gachasim'],
   chars:    ['角色圖鑑', '每位角色的星級、靈感、台版登場版本、上過的卡池與衣著；可依最久沒上卡池排序', '☺', 'chars'],
+  psychubes: ['心相圖鑑', '全部心相的星級、效果（一階到五階）、推薦角色、典藏插畫與文本；可依星級與效果搜尋', '◈', 'psychubes'],
+  gallery:  ['美術館', '每位角色的全部衣著卡面、頭像與 Live2D 背景，依角色、靈感或衣著種類瀏覽', '▣', 'gallery'],
   outfits:  ['衣著圖鑑', '各版衣著上新的衣著、角色、系列與售價', '♔', 'outfits'],
   packs:    ['禮包圖鑑', '櫃員機禮包的售價、限購、內容與上架時間，可依價位與內容搜尋', '¤', 'packs'],
   versions: ['版本總覽', '台版從公測到現在的每一個版本：開始日、長度、新角色、新心相、維護補償與活動數', '☰', 'versions'],
@@ -28,26 +31,35 @@ export const PAGES = {
   status:   ['系統狀態', '資料的更新時間、官網連線與即時公告服務是否正常', '◉', 'status'],
   about:    ['關於與資料來源', '資料從哪裡來、時間怎麼算、機率模型的依據、已知限制與權利聲明', 'ⓘ', 'about'],
   // 子頁（不在側欄）
-  e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'],
+  e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'], p: ['心相詳情', '', '', 'psychube'],
 };
 // 頁首的英文小標（1920 年代刊物式的欄目名），只是裝飾，螢幕閱讀器略過。
-const KICK = { home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
+const KICK = { psychubes: 'Psychubes', gallery: 'The Gallery', materials: 'Workshop', home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
 const ROMAN = n => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((o, [v, r]) => { while (n >= v) { o += r; n -= v; } return o; }, '');
 export const NAV = [
   ['主頁', ['home']],
   ['即時資訊', ['news', 'calendar', 'events', 'banners']],
-  ['預測與規劃', ['forecast', 'plan', 'pity', 'gachasim']],
-  ['圖鑑', ['chars', 'outfits', 'packs', 'versions']],
+  ['預測與規劃', ['forecast', 'plan', 'pity', 'gachasim', 'materials']],
+  ['圖鑑', ['chars', 'psychubes', 'gallery', 'outfits', 'packs', 'versions']],
   ['我的', ['favs', 'settings']],
   ['關於本站', ['whatsnew', 'updates', 'status', 'about']],
 ];
-const PARENT = { e: 'events', c: 'chars', v: 'versions' };
+const PARENT = { e: 'events', c: 'chars', v: 'versions', p: 'psychubes' };
 const BNAV = [['home', '首頁'], ['calendar', '日曆'], ['banners', '卡池'], ['plan', '規劃']];
 const SKINS = [['classic', '原版'], ['literary', '文青版'], ['storm', '暴雨版']];
 
 const $ = s => document.querySelector(s);
 const view = $('#view');
-let D = null, LIVE = null;
+let D = null, LIVE = null, G = null, GP = null;
+/* 遊戲資料（技能、心相、材料、衣著）約 1 MB，只在需要的頁面才載入。 */
+export function loadGame() {
+  if (!GP) GP = fetch('data/game.json?v=' + VERSION).then(r => { if (!r.ok) throw new Error('game ' + r.status); return r.json(); }).then(j => {
+    j.EQ = Object.fromEntries(j.equips.map(e => [e.id, e])); G = j;
+    IDX.push(...j.equips.map(e => ({ ty: '心相', t: e.name, s: (e.rare + 1) + ' 星・' + e.skill + '・' + e.eff.slice(0, 40), h: '#/p/' + e.id, w: 0 })));
+    return j;
+  }).catch(e => { GP = null; throw e; });
+  return GP;
+}
 const mods = {};
 
 /* ---------- 路由 ---------- */
@@ -77,14 +89,18 @@ async function render(keepScroll) {
   try {
     const m = mods[meta[3]] || (mods[meta[3]] = (await import(`./pages/${meta[3]}.js?v=${VERSION}`)).default);
     if (seq !== renderSeq) return;
-    const ctx = { D, q: r.q, arg: r.arg, page: r.page, now: Date.now(), store, setQ, go, live: liveNews, PAGES, NAV, applySkin };
+    if (m.game && !G) {
+      view.innerHTML = '<div class="loading" role="status"><i></i>正在載入遊戲資料……</div>';
+      await loadGame(); if (seq !== renderSeq) return;
+    }
+    const ctx = { G, D, q: r.q, arg: r.arg, page: r.page, now: Date.now(), store, setQ, go, live: liveNews, PAGES, NAV, applySkin };
     const focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.q;
     const html = m.render(ctx);
     view.innerHTML = html || notFound();
     if (m.mount) m.mount(ctx, view);
     if (focus) { const el = view.querySelector(`[data-q="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== 'number') el.setSelectionRange(el.value.length, el.value.length); } }
     const ph = view.querySelector('.page-h h1');
-    if (ph && KICK[r.page]) { const i = Object.keys(PAGES).indexOf(r.page) + 1; ph.insertAdjacentHTML('beforebegin', `<span class="kicker" aria-hidden="true">${i && i < 20 ? `<em>Nº ${ROMAN(i)}</em>` : ''}${KICK[r.page]}</span>`); }
+    if (ph && KICK[r.page]) { const i = Object.keys(PAGES).indexOf(r.page) + 1; ph.insertAdjacentHTML('beforebegin', `<span class="kicker" aria-hidden="true">${i && i < 40 ? `<em>Nº ${ROMAN(i)}</em>` : ''}${KICK[r.page]}</span>`); }
     const h1 = view.querySelector('h1');
     document.title = (r.page === 'home' ? '' : (h1 ? h1.textContent.trim() + '｜' : '')) + '司辰資源中心｜重返未來：1999 台版';
   } catch (err) {
@@ -155,7 +171,7 @@ function doSearch() {
   sel = 0;
   qr.innerHTML = searchIn(IDX, s).map((x, i) => `<li><a href="${esc(x.h)}"${x.ext ? ' target="_blank" rel="noopener"' : ''} class="${i === 0 ? 'on' : ''}"><span class="ty">${esc(x.ty)}</span><span>${mk(x.t)}<span class="sub">${mk(x.s)}</span></span></a></li>`).join('') || '<li class="muted small" style="padding:10px">找不到。</li>';
 }
-function openSearch() { if (!dlg.open) { dlg.showModal(); qi.value = ''; doSearch(); qi.focus(); } }
+function openSearch() { loadGame().then(() => { if (dlg.open && qi.value.trim()) doSearch(); }).catch(() => {}); if (!dlg.open) { dlg.showModal(); qi.value = ''; doSearch(); qi.focus(); } }
 
 /* ---------- 全站事件 ---------- */
 function bind() {
@@ -177,6 +193,8 @@ function bind() {
     if (g) { const l = g.dataset.navg, c = store.get('navClosed') || []; store.set('navClosed', c.includes(l) ? c.filter(x => x !== l) : c.concat(l)); paintNav(parse().page); return; }
     const fav = t.closest('[data-fav]');
     if (fav) { const [ty, ...id] = fav.dataset.fav.split(':'); store.toggleFav(ty, id.join(':')); render(true); return; }
+    const tb = t.closest('button[data-tab]');
+    if (tb && view.contains(tb)) { setQ('tab', tb.dataset.tab === (tb.parentElement.dataset.def || 'all') ? '' : tb.dataset.tab); return; }
     const k = t.closest('button[data-k]');
     if (k && view.contains(k)) setQ(k.dataset.k, k.getAttribute('aria-pressed') === 'true' && !k.dataset.sticky ? '' : k.dataset.v);
   });
