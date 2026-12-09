@@ -328,3 +328,8 @@ html.noimg .lihui, html.noimg .cav { display: none; }
 .aff.big.has-i:has(.img-err) { width: 38px; }
 .lihui .alogo { position: absolute; right: 14px; top: 14px; width: 64px; height: 64px; padding: 6px; border-radius: 50%; background: radial-gradient(circle, #1b2230, #0b0f16); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
 html.noimg .lihui .alogo { display: none; }
+/* 線條圖示 */
+.ico { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
+.nav-g a .ico { opacity: .85; }
+#bnav .ico { display: block; width: 22px; height: 22px; margin: 0 auto 2px; }
+.stat b .ico { width: 26px; height: 26px; color: var(--accent-ink); }

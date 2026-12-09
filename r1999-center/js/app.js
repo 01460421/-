@@ -1,38 +1,39 @@
 // 司辰資源中心：路由、側欄、搜尋、時鐘與全站的事件處理。頁面在 js/pages/，進頁才載入。
+import { ico } from './lib/icons.js';
 import { load, curVer, KIND } from './lib/data.js';
 import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
-  home:     ['首頁', '目前版本與下一版倒數、進行中與即將開放的卡池、活動、最新公告', '⌂', 'home'],
-  news:     ['官方公告', '台版官網的每一則公告：依類別、年份、關鍵字篩選，連到官網原文；還沒整理進來的新公告會即時標出', '✉', 'news'],
-  calendar: ['活動日曆', '甘特時間軸：版本內的主線、活動、卡池、福利與點唱機，今天的位置，未來版本的預測卡池檔期', '▤', 'calendar'],
-  events:   ['活動列表', '每一版「版本活動一覽」拆出來的活動：時間、開啟條件、獎勵、包含的小活動', '◷', 'events'],
-  banners:  ['卡池列表', '每一個徵集：主打六星與同池五星、自選範圍、限定與復刻、剩餘時間；可依類型與靈感篩選', '✦', 'banners'],
-  forecast: ['版本預測', '照過去的更新節奏預測未來四個版本的開始日，逐期回測的命中率與誤差，以及預測的卡池檔期', '⌁', 'forecast'],
-  plan:     ['存雨滴規劃', '填目前的雨滴、徵集券、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '◎', 'plan'],
-  pity:     ['保底計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '∿', 'pity'],
-  items:    ['道具圖鑑', '養成材料與貨幣的說明、用途、稀有度與取得關卡（主線困難與一般關卡、合成、鑑定），以及哪些角色會用到', '⬡', 'items'],
-  music:    ['留聲機', '遊戲裡留聲機收錄的唱片：依專輯瀏覽，每一首的介紹、角色評語、長度，並連到官方原聲聆聽', '♫', 'music'],
-  terms:    ['術語詞典', '技能與心相說明裡的【狀態】與術語：每一個詞的效果，以及哪些角色的技能會用到它', '❡', 'terms'],
-  materials: ['養成規劃', '勾選角色和目標洞悉、共鳴等級，算出總共要多少材料與利齒子兒，並列出每種材料的用途', '⚒', 'materials'],
-  gachasim: ['抽卡模擬', '照官方機率模型模擬單抽與十連，記錄出貨、墊抽與歪的次數；可用種子重現同一串結果', '❖', 'gachasim'],
-  chars:    ['角色圖鑑', '每位角色的星級、靈感、台版登場版本、上過的卡池與衣著；可依最久沒上卡池排序', '☺', 'chars'],
-  psychubes: ['心相圖鑑', '全部心相的星級、效果（一階到五階）、推薦角色、典藏插畫與文本；可依星級與效果搜尋', '◈', 'psychubes'],
-  gallery:  ['美術館', '每位角色的全部衣著卡面、頭像與 Live2D 背景，依角色、靈感或衣著種類瀏覽', '▣', 'gallery'],
-  outfits:  ['衣著圖鑑', '各版衣著上新的衣著、角色、系列與售價', '♔', 'outfits'],
-  packs:    ['禮包圖鑑', '櫃員機禮包的售價、限購、內容與上架時間，可依價位與內容搜尋', '¤', 'packs'],
-  versions: ['版本總覽', '台版從公測到現在的每一個版本：開始日、長度、新角色、新心相、維護補償與活動數', '☰', 'versions'],
-  favs:     ['我的收藏', '星號收藏的角色與卡池，加上它們現在的狀態與下一次可能出現的時間', '★', 'favs'],
-  settings: ['設定', '顯示版本與深淺色、首頁區塊、側欄、資料備份與還原', '⚙', 'settings'],
-  whatsnew: ['功能介紹', '本站所有功能一覽：依分類瀏覽或搜尋，點了直接前往', '✧', 'whatsnew'],
-  updates:  ['更新紀錄', '網站每一次的功能新增與修正', '↻', 'updates'],
-  status:   ['系統狀態', '資料的更新時間、官網連線與即時公告服務是否正常', '◉', 'status'],
-  about:    ['關於與資料來源', '資料從哪裡來、時間怎麼算、機率模型的依據、已知限制與權利聲明', 'ⓘ', 'about'],
+  home:     ['首頁', '目前版本與下一版倒數、進行中與即將開放的卡池、活動、最新公告', '', 'home'],
+  news:     ['官方公告', '台版官網的每一則公告：依類別、年份、關鍵字篩選，連到官網原文；還沒整理進來的新公告會即時標出', '', 'news'],
+  calendar: ['活動日曆', '甘特時間軸：版本內的主線、活動、卡池、福利與點唱機，今天的位置，未來版本的預測卡池檔期', '', 'calendar'],
+  events:   ['活動列表', '每一版「版本活動一覽」拆出來的活動：時間、開啟條件、獎勵、包含的小活動', '', 'events'],
+  banners:  ['卡池列表', '每一個徵集：主打六星與同池五星、自選範圍、限定與復刻、剩餘時間；可依類型與靈感篩選', '', 'banners'],
+  forecast: ['版本預測', '照過去的更新節奏預測未來四個版本的開始日，逐期回測的命中率與誤差，以及預測的卡池檔期', '', 'forecast'],
+  plan:     ['存雨滴規劃', '填目前的雨滴、徵集券、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '', 'plan'],
+  pity:     ['保底計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '', 'pity'],
+  items:    ['道具圖鑑', '養成材料與貨幣的說明、用途、稀有度與取得關卡（主線困難與一般關卡、合成、鑑定），以及哪些角色會用到', '', 'items'],
+  music:    ['留聲機', '遊戲裡留聲機收錄的唱片：依專輯瀏覽，每一首的介紹、角色評語、長度，並連到官方原聲聆聽', '', 'music'],
+  terms:    ['術語詞典', '技能與心相說明裡的【狀態】與術語：每一個詞的效果，以及哪些角色的技能會用到它', '', 'terms'],
+  materials: ['養成規劃', '勾選角色和目標洞悉、共鳴等級，算出總共要多少材料與利齒子兒，並列出每種材料的用途', '', 'materials'],
+  gachasim: ['抽卡模擬', '照官方機率模型模擬單抽與十連，記錄出貨、墊抽與歪的次數；可用種子重現同一串結果', '', 'gachasim'],
+  chars:    ['角色圖鑑', '每位角色的星級、靈感、台版登場版本、上過的卡池與衣著；可依最久沒上卡池排序', '', 'chars'],
+  psychubes: ['心相圖鑑', '全部心相的星級、效果（一階到五階）、推薦角色、典藏插畫與文本；可依星級與效果搜尋', '', 'psychubes'],
+  gallery:  ['美術館', '每位角色的全部衣著卡面、頭像與 Live2D 背景，依角色、靈感或衣著種類瀏覽', '', 'gallery'],
+  outfits:  ['衣著圖鑑', '各版衣著上新的衣著、角色、系列與售價', '', 'outfits'],
+  packs:    ['禮包圖鑑', '櫃員機禮包的售價、限購、內容與上架時間，可依價位與內容搜尋', '', 'packs'],
+  versions: ['版本總覽', '台版從公測到現在的每一個版本：開始日、長度、新角色、新心相、維護補償與活動數', '', 'versions'],
+  favs:     ['我的收藏', '星號收藏的角色與卡池，加上它們現在的狀態與下一次可能出現的時間', '', 'favs'],
+  settings: ['設定', '顯示版本與深淺色、首頁區塊、側欄、資料備份與還原', '', 'settings'],
+  whatsnew: ['功能介紹', '本站所有功能一覽：依分類瀏覽或搜尋，點了直接前往', '', 'whatsnew'],
+  updates:  ['更新紀錄', '網站每一次的功能新增與修正', '', 'updates'],
+  status:   ['系統狀態', '資料的更新時間、官網連線與即時公告服務是否正常', '', 'status'],
+  about:    ['關於與資料來源', '資料從哪裡來、時間怎麼算、機率模型的依據、已知限制與權利聲明', '', 'about'],
   // 子頁（不在側欄）
   e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'], p: ['心相詳情', '', '', 'psychube'], i: ['道具詳情', '', '', 'item'],
 };
@@ -128,8 +129,8 @@ const notFound = () => '<div class="empty"><b>這一頁不存在</b><p>可能是
 /* ---------- 側欄 ---------- */
 function paintNav(page) {
   const cur = PARENT[page] || page, closed = store.get('navClosed') || [];
-  $('#nav').innerHTML = NAV.map(([label, ids]) => `<div class="nav-g${closed.includes(label) ? ' closed' : ''}"><button type="button" data-navg="${esc(label)}" aria-expanded="${!closed.includes(label)}">${esc(label)}</button>${ids.map(id => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}><i aria-hidden="true">${PAGES[id][2]}</i>${esc(PAGES[id][0])}${id === 'favs' && store.get('favs').length ? `<span class="nb">${store.get('favs').length}</span>` : ''}</a>`).join('')}</div>`).join('');
-  $('#bnav').innerHTML = BNAV.map(([id, n]) => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}><i aria-hidden="true">${PAGES[id][2]}</i>${n}</a>`).join('') + `<button type="button" data-act="menu"><i aria-hidden="true">☰</i>更多</button>`;
+  $('#nav').innerHTML = NAV.map(([label, ids]) => `<div class="nav-g${closed.includes(label) ? ' closed' : ''}"><button type="button" data-navg="${esc(label)}" aria-expanded="${!closed.includes(label)}">${esc(label)}</button>${ids.map(id => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}>${ico(id)}${esc(PAGES[id][0])}${id === 'favs' && store.get('favs').length ? `<span class="nb">${store.get('favs').length}</span>` : ''}</a>`).join('')}</div>`).join('');
+  $('#bnav').innerHTML = BNAV.map(([id, n]) => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}>${ico(id)}${n}</a>`).join('') + `<button type="button" data-act="menu">${ico('menu')}更多</button>`;
   const grp = NAV.find(g => g[1].includes(cur));
   $('#crumb').innerHTML = (grp && grp[0] !== '主頁' ? esc(grp[0]) + ' › ' : '') + `<b>${esc((PAGES[page] || PAGES.home)[0])}</b>`;
 }

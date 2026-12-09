@@ -1,3 +1,4 @@
+import { ico } from '../lib/icons.js';
 import { curVer } from '../lib/data.js';
 import { status, DAY, ymd } from '../lib/time.js';
 import { esc, enc, bannerCard, evRow, postRow, sec, empty } from '../lib/ui.js';
@@ -46,10 +47,10 @@ ${soonE.length ? sec('即將開始', `<div class="list">${soonE.slice(0, 10).map
 ${favC.length ? sec('我收藏的角色', `<div class="list">${favC.map(c => favRow(D, c, now)).join('')}</div>`, '<a href="#/favs">我的收藏 ›</a>') : ''}
 ${sec('最新官方公告', `<div class="list" id="home-news">${D.posts.slice(0, 6).map(p => postRow(D, p)).join('')}</div>`, '<a href="#/news">全部公告 ›</a>')}
 ${sec('工具', `<div class="grid g4">
-  <a class="stat" href="#/plan"><b>◎</b><span>存雨滴規劃：每一池能抽幾抽</span></a>
-  <a class="stat" href="#/pity"><b>∿</b><span>保底計算：要幾抽才抽得到</span></a>
-  <a class="stat" href="#/gachasim"><b>❖</b><span>抽卡模擬</span></a>
-  <a class="stat" href="#/forecast"><b>⌁</b><span>版本預測與回測</span></a></div>`)}`;
+  <a class="stat" href="#/plan"><b>${ico('plan')}</b><span>存雨滴規劃：每一池能抽幾抽</span></a>
+  <a class="stat" href="#/pity"><b>${ico('pity')}</b><span>保底計算：要幾抽才抽得到</span></a>
+  <a class="stat" href="#/gachasim"><b>${ico('gachasim')}</b><span>抽卡模擬</span></a>
+  <a class="stat" href="#/forecast"><b>${ico('forecast')}</b><span>版本預測與回測</span></a></div>`)}`;
   },
   mount({ D, live }) {
     live().then(items => {
