@@ -14,8 +14,10 @@ export default {
     const soonE = all.filter(x => x.e.kind !== 'banner' && x.e.kind !== 'shop' && status(x.sp, now) === 'soon' && x.sp.s - now < 30 * DAY).sort((a, b) => a.sp.s - b.sp.s);
     const favC = store.favs('c').map(n => D.CHR[n]).filter(Boolean);
     const left = ns ? ns - now : 0;
+    const art = (liveB.find(x => x.e.img) || all.filter(x => x.e.img && x.e.ver === cur.id).sort((a, b) => a.sp.s - b.sp.s)[0] || {}).e;
     return `
-<section class="hero">
+<section class="hero${art ? ' has-art' : ''}">
+  ${art ? `<a class="hero-art" href="#/e/${enc(art.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(art.img)}" alt="" decoding="async" referrerpolicy="no-referrer"></a>` : ''}
   <div>
     <div class="k">現在的版本</div>
     <h1>${esc(cur.id)}「${esc(cur.name)}」</h1>

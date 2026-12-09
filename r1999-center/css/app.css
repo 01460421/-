@@ -248,3 +248,34 @@ dialog.search::backdrop { background: rgba(8, 12, 10, .45); }
   input.field { width: 100%; } .count { margin-left: 0; width: 100%; }
   .pulls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* ---------- 官方配圖 ---------- */
+.pic { display: block; overflow: hidden; background: var(--panel); border-radius: calc(var(--r) - 2px); }
+.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.img-err, html.noimg .pic, html.noimg .hero-art { display: none !important; }
+.bcard.has-art { padding-top: 0; overflow: hidden; }
+.bcard .bimg { display: block; margin: 0 -16px 10px; }
+.bcard .bimg .pic { aspect-ratio: 1000 / 300; border-radius: 0; }
+html.noimg .bcard.has-art { padding-top: 14px; }
+.row.has-th { grid-template-columns: 110px 112px minmax(0, 1fr) auto; }
+html.noimg .row.has-th { grid-template-columns: 110px minmax(0, 1fr) auto; }
+.row .th { aspect-ratio: 1000 / 300; align-self: center; }
+.keyart { margin: 0 0 14px; }
+.keyart .pic { max-height: 360px; aspect-ratio: auto; }
+.keyart .pic img { height: auto; max-height: 360px; object-fit: cover; object-position: center top; }
+.keyart figcaption { font-size: 12px; color: var(--mute); margin-top: 4px; }
+html.noimg .keyart { display: none; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.gallery a { display: block; color: var(--ink); } .gallery a:hover { text-decoration: none; }
+.gallery .pic { aspect-ratio: 1000 / 300; } .gallery .small { display: block; margin-top: 3px; color: var(--mute); }
+td.thc, th.thc { width: 96px; padding-right: 0; } .pic.mini { width: 96px; aspect-ratio: 1000 / 300; }
+html.noimg .thc { display: none; }
+.hero-art { position: absolute; inset: 0 0 0 30%; z-index: 0; }
+.hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: .55; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.hero.has-art .next { background: color-mix(in srgb, var(--side) 55%, transparent); backdrop-filter: blur(3px); }
+.hero.has-art h1, .hero.has-art h2 { text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+@media (max-width: 900px) {
+  .row.has-th { grid-template-columns: minmax(0, 1fr) 92px; grid-template-areas: 'd th' 't th' 'r th'; column-gap: 10px; } .row.has-th .d { grid-area: d; } .row.has-th .t { grid-area: t; } .row.has-th .r { grid-area: r; } .row .th { grid-area: th; align-self: start; aspect-ratio: 1; margin-top: 2px; }
+  .row .th img { object-position: 30% center; }
+  .hero-art { inset: 0; } .hero-art img { opacity: .28; -webkit-mask-image: none; mask-image: none; }
+}

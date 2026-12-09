@@ -1,9 +1,9 @@
 import { fmtSpan } from '../lib/time.js';
-import { esc, chip, verLink, head, empty } from '../lib/ui.js';
+import { esc, chip, verLink, head, empty, pic } from '../lib/ui.js';
 
 export function outfitTable(D, L) {
   if (!L.length) return empty('沒有衣著資料');
-  return `<div class="tbl"><table><thead><tr><th>版本</th><th>衣著</th><th>角色</th><th>系列</th><th class="num">售價</th><th>上架時間</th></tr></thead><tbody>${L.map(o => `<tr><td class="nowrap">${verLink(D, o.ver)}${o.kind === '返場' ? ' <span class="tag">返場</span>' : ''}</td><td><b>${esc(o.name)}</b></td><td>${D.CHR[o.char] ? chip(D, o.char) : esc(o.char)}</td><td>${esc(o.series || '')}</td><td class="num">${o.usd ? 'US$' + o.usd.toFixed(2) : '—'}</td><td class="small nowrap">${esc(o.span ? fmtSpan(o.span, true) : '')}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tbl"><table><thead><tr><th>版本</th><th class="thc"></th><th>衣著</th><th>角色</th><th>系列</th><th class="num">售價</th><th>上架時間</th></tr></thead><tbody>${L.map(o => `<tr><td class="nowrap">${verLink(D, o.ver)}${o.kind === '返場' ? ' <span class="tag">返場</span>' : ''}</td><td class="thc">${o.img ? pic(o.img, '', 'mini') : ''}</td><td><b>${esc(o.name)}</b></td><td>${D.CHR[o.char] ? chip(D, o.char) : esc(o.char)}</td><td>${esc(o.series || '')}</td><td class="num">${o.usd ? 'US$' + o.usd.toFixed(2) : '—'}</td><td class="small nowrap">${esc(o.span ? fmtSpan(o.span, true) : '')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 export default {
   render({ D, q }) {

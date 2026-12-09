@@ -19,6 +19,7 @@ ALIAS = {'伊索德': '伊索爾德'}  # 公告裡的錯字
 # ---------- 文字 ----------
 def lines(html):
     c = re.sub(r'<(br|/p|/li|/tr|/h\d|/div)[^>]*>', '\n', html)
+    c = re.sub(r'<img[^>]*?src="([^"]+)"[^>]*>', lambda m: '\n[圖]' + m.group(1).replace('http://', 'https://') + '\n', c)
     c = re.sub(r'<img[^>]*>', '\n[圖]\n', c)
     c = re.sub(r'<td[^>]*>', ' ', c)
     c = re.sub(r'<[^>]+>', '', c)
@@ -137,19 +138,24 @@ def is_title(L, i):
 
 
 def sections(L):
-    secs, cur = [], None
+    secs, cur, pend = [], None, None
     for i, l in enumerate(L):
-        if l == '[圖]':
+        if l.startswith('[圖]'):
+            pend = l[3:] or None
+            if cur is not None and pend: cur['imgs'].append(pend)
             continue
         if is_title(L, i):
             if cur and not cur['body'] and not cur['fields']:
                 cur['title'] += ' ' + l  # 兩行標題（主線＋特別篇）
                 continue
-            cur = {'title': l, 'fields': OrderedDict(), 'body': [], 'raw': [], 'last': None}
+            if cur and pend and cur['imgs'] and cur['imgs'][-1] == pend: cur['imgs'].pop()  # 這張屬於下一段
+            cur = {'title': l, 'fields': OrderedDict(), 'body': [], 'raw': [], 'last': None, 'img': pend, 'imgs': []}
+            pend = None
             secs.append(cur)
             continue
         if not cur:
             continue
+        pend = None
         cur['raw'].append(l)
         m = FIELD.match(l)
         if m and m.group(1) not in ('', ):
@@ -310,6 +316,8 @@ def main():
             rest = '' if re.fullmatch(r'(活動介紹|說明|活動說明|功能介紹|玩法介紹|\s*新品上架|活動正篇)?', rest) else rest
             e = {'id': f'{v}-{n + 1:02d}', 'ver': v, 'name': name[0] if name else t, 'kind': k, 'src': p['slug']}
             if rest: e['sub'] = rest
+            if s.get('img'): e['img'] = s['img']
+            if s.get('imgs'): e['imgs'] = s['imgs'][:8]
             spans = []
             for fk, fv in f.items():
                 base = fk.split('·')[0]
@@ -363,7 +371,7 @@ def main():
                     PK.append({'ver': v, 'src': p['slug'], **pk})
             if k == 'outfit':
                 for of in outfits(s['raw']):
-                    OF.append({'ver': v, 'src': p['slug'], 'span': spans[0] if spans else None, 'kind': '返場' if '返場' in t else '上新', **of})
+                    OF.append({'ver': v, 'src': p['slug'], 'span': spans[0] if spans else None, 'kind': '返場' if '返場' in t else '上新', **({'img': s['img']} if s.get('img') else {}), **of})
                 if '返場' in t:
                     e['desc'] = first_sentence(' '.join(body[-1:]), 90)
             if '可邀請角色' in f: e['pick'] = split_list(f['可邀請角色'])

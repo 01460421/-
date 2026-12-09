@@ -4,7 +4,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc } from './lib/ui.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -155,6 +155,8 @@ function openSearch() { if (!dlg.open) { dlg.showModal(); qi.value = ''; doSearc
 /* ---------- 全站事件 ---------- */
 function bind() {
   window.addEventListener('hashchange', () => render());
+  // 官方圖床偶爾失效：壞圖直接收起來，不留破圖框
+  document.addEventListener('error', ev => { const t = ev.target; if (t && t.tagName === 'IMG') { const b = t.closest('.pic, .hero-art'); (b || t).classList.add('img-err'); const h = t.closest('.has-art, .has-th'); if (h) h.classList.remove('has-art', 'has-th'); } }, true);
   document.addEventListener('click', ev => {
     const t = ev.target;
     const act = t.closest('[data-act]');
@@ -196,6 +198,7 @@ export function applySkin(skin, theme) {
   const r = document.documentElement;
   if (skin) { store.set('skin', skin); if (skin === 'classic') delete r.dataset.skin; else r.dataset.skin = skin; }
   if (theme) { store.set('theme', theme); if (theme === 'auto') delete r.dataset.theme; else r.dataset.theme = theme; }
+  r.classList.toggle('noimg', store.get('imgs') === false);
   const s = SKINS.find(x => x[0] === (store.get('skin') || 'classic'));
   $('#skin-lbl').textContent = s ? s[1] : '原版';
 }

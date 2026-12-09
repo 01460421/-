@@ -1,6 +1,6 @@
 import { isLimited, upCount } from '../lib/data.js';
 import { status, fmtSpan } from '../lib/time.js';
-import { esc, enc, chip, verLink, kindTag, stTag, leftTag, bar } from '../lib/ui.js';
+import { esc, enc, chip, verLink, kindTag, stTag, leftTag, bar, pic, sec } from '../lib/ui.js';
 import { packTable } from './packs.js';
 import { outfitTable } from './outfits.js';
 
@@ -13,6 +13,7 @@ export default {
     const ups = upCount(e);
     return `<div class="crumb small"><a href="#/${e.kind === 'banner' ? 'banners' : 'events'}">${e.kind === 'banner' ? '卡池列表' : '活動列表'}</a> › ${verLink(D, e.ver)}</div>
 <header class="page-h"><div><h1>${esc(e.name)}</h1>${e.sub ? `<p>${esc(e.sub)}</p>` : ''}</div><div class="meta">${stTag(st)}${kindTag(e.kind)}${e.btype ? `<span class="tag">${esc(e.btype)}</span>` : ''}${e.kind === 'banner' ? `<button class="star" type="button" data-fav="b:${esc(e.id)}" aria-pressed="${fav}" aria-label="收藏">${fav ? '★' : '☆'}</button>` : ''}</div></header>
+${e.img ? `<figure class="keyart">${pic(e.img, e.name + ' 官方宣傳圖')}<figcaption>官方公告配圖</figcaption></figure>` : ''}
 <div class="card"><dl class="dl">
   <dt>版本</dt><dd>${verLink(D, e.ver)}</dd>
   ${(e.spans || []).map(x => `<dt>${esc(x.k)}</dt><dd>${esc(fmtSpan(x, true))}</dd>`).join('') || '<dt>時間</dt><dd class="muted">公告沒有寫時間（通常是版本更新後常駐開放）</dd>'}
@@ -31,6 +32,7 @@ export default {
 ${e.kind === 'banner' && ups ? `<p style="margin-top:14px"><a class="btn ghost" href="#/pity?up=${ups >= 2 ? 2 : 1}${isLimited(e) ? '' : ''}">算算這個池要抽幾抽 ›</a> <a class="btn ghost" href="#/gachasim?b=${enc(e.id)}">用這個池模擬抽卡 ›</a></p>` : ''}
 ${e.kind === 'shop' ? `<section class="sec"><div class="sec-h"><h2>這一版的櫃員機禮包</h2></div>${packTable(D, D.packs.filter(x => x.ver === e.ver && x.src === e.src), now)}</section>` : ''}
 ${e.kind === 'outfit' ? `<section class="sec"><div class="sec-h"><h2>衣著</h2></div>${outfitTable(D, D.outfits.filter(x => x.ver === e.ver && x.src === e.src))}</section>` : ''}
+${e.imgs && e.imgs.length ? sec('公告裡的其他配圖', `<div class="gallery">${e.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${pic(u, e.name + ' 配圖 ' + (i + 1))}</a>`).join('')}</div>`, e.imgs.length + ' 張') : ''}
 <p class="note" style="margin-top:16px">本站只摘錄公告的第一句說明與條列的事實；完整規則、機率與注意事項以官網原公告與遊戲內說明為準。</p>`;
   },
 };

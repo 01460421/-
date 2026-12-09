@@ -24,10 +24,12 @@ export function leftTag(sp, now) {
 export const bar = (sp, now) => sp && sp.e && now >= sp.s && now <= sp.e ? `<div class="bar" aria-hidden="true"><i style="width:${((now - sp.s) / (sp.e - sp.s) * 100).toFixed(1)}%"></i></div>` : '';
 export const evTitle = e => esc(e.name) + (e.sub ? `<span class="muted small">・${esc(e.sub)}</span>` : '');
 
+/** 官方公告配圖（直接連到官方圖床，不存進本站）。 */
+export const pic = (u, alt = '', cls = '') => u ? `<span class="pic${cls ? ' ' + cls : ''}"><img src="${esc(u)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>` : '';
 export function evRow(D, e, now, sp) {
   sp = sp || D.span(e);
   const r = sp && sp.raw;
-  return `<a class="row" href="#/e/${enc(e.id)}"><span class="d">${r ? md(r.s.d) + (r.e ? ' – ' + md(r.e.d) : '') : ''}</span><span class="t"><b>${evTitle(e)}</b><span class="ex">${esc(e.desc || (e.rewards || []).slice(0, 4).join('、'))}</span></span><span class="r">${kindTag(e.kind)}${sp ? leftTag(sp, now) : ''}</span></a>`;
+  return `<a class="row${e.img ? ' has-th' : ''}" href="#/e/${enc(e.id)}"><span class="d">${r ? md(r.s.d) + (r.e ? ' – ' + md(r.e.d) : '') : ''}</span>${e.img ? pic(e.img, '', 'th') : ''}<span class="t"><b>${evTitle(e)}</b><span class="ex">${esc(e.desc || (e.rewards || []).slice(0, 4).join('、'))}</span></span><span class="r">${kindTag(e.kind)}${sp ? leftTag(sp, now) : ''}</span></a>`;
 }
 export function postRow(D, p, extra = '') {
   return `<div class="row"><span class="d">${esc(p.date)}</span><span class="t"><a href="${esc(D.src(p.slug))}" target="_blank" rel="noopener"><b>${esc(p.title)}</b></a>${extra}<span class="ex">${esc(p.ex || '')}</span></span><span class="r">${p.isNew ? '<span class="tag new">新</span>' : catTag(p.cat)}</span></div>`;
@@ -35,7 +37,8 @@ export function postRow(D, p, extra = '') {
 export function bannerCard(D, e, now, store) {
   const sp = D.span(e), st = status(sp, now), cs = e.chars || [], top = Math.max(0, ...cs.map(c => c.r));
   const fav = store && store.isFav('b', e.id);
-  return `<article class="card pin bcard">
+  return `<article class="card pin bcard${e.img ? ' has-art' : ''}">
+  ${e.img ? `<a class="bimg" href="#/e/${enc(e.id)}" tabindex="-1">${pic(e.img, e.name + ' 卡池宣傳圖')}</a>` : ''}
   <div class="meta">${stTag(st)}<span class="tag k-banner">${esc(e.btype || '卡池')}</span>${/限定/.test(e.btype) ? '<span class="tag ltd">限定</span>' : ''}<span>${verLink(D, e.ver)}</span>${store ? `<button class="star" type="button" data-fav="b:${esc(e.id)}" aria-pressed="${fav}" aria-label="收藏這個卡池">${fav ? '★' : '☆'}</button>` : ''}</div>
   <h3><a href="#/e/${enc(e.id)}">${esc(e.name)}</a></h3>
   <div class="when">${esc(fmtSpan(sp && sp.raw))} ${sp ? leftTag(sp, now) : ''}</div>

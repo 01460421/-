@@ -1,6 +1,6 @@
 // 本機儲存：設定、收藏、規劃。全部包 try/catch，私密模式或封鎖儲存時照常運作（只是記不住）。
 const KEY = 'r1999c-v1';
-const DEF = { skin: 'classic', theme: 'auto', favs: [], plan: null, sim: null, navClosed: [], home: { hide: [] }, seen: {}, lastVisit: 0 };
+const DEF = { skin: 'classic', theme: 'auto', favs: [], plan: null, sim: null, navClosed: [], imgs: true, home: { hide: [] }, seen: {}, lastVisit: 0 };
 let mem = null;
 function read() {
   if (mem) return mem;

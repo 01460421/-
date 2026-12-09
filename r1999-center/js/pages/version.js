@@ -1,6 +1,6 @@
 import { KIND, KORDER } from '../lib/data.js';
 import { ymd, md, daysBetween } from '../lib/time.js';
-import { esc, enc, aff, chip, bannerCard, evRow, sec } from '../lib/ui.js';
+import { esc, enc, aff, chip, bannerCard, evRow, sec, pic } from '../lib/ui.js';
 import { packTable } from './packs.js';
 import { outfitTable } from './outfits.js';
 
@@ -14,8 +14,10 @@ export default {
     const posts = Object.values(v.posts || {}).map(s => D.POST[s]).filter(Boolean);
     const groups = KORDER.filter(k => !['banner', 'shop', 'outfit'].includes(k)).map(k => [k, ev.filter(e => e.kind === k)]).filter(g => g[1].length);
     const pk = D.packs.filter(p => p.ver === arg), of = D.outfits.filter(o => o.ver === arg);
+    const key = ev.find(e => e.img && e.kind === 'main') || ev.find(e => e.img && e.kind === 'event') || ev.find(e => e.img);
     return `<div class="crumb small"><a href="#/versions">版本總覽</a>${prev ? ` › <a href="#/v/${enc(prev.id)}">‹ ${esc(prev.id)}</a>` : ''}${nx ? ` ・ <a href="#/v/${enc(nx.id)}">${esc(nx.id)} ›</a>` : ''}</div>
 <header class="page-h"><div><h1>${esc(v.id)}「${esc(v.name)}」</h1><p>${v.tag ? esc(v.tag) + '・' : ''}${ymd(v.date)} 開始${nx ? `・到 ${ymd(nx.date)}（${daysBetween(v.date, nx.date)} 天）` : ''}${v.guess ? '・日期取自活動一覽' : ''}</p></div><div class="meta"><a class="tag" href="#/calendar?v=${enc(arg)}">在日曆上看</a></div></header>
+${key ? `<figure class="keyart">${pic(key.img, v.id + '「' + v.name + '」' + key.name)}<figcaption><a href="#/e/${enc(key.id)}">${esc(key.name)}</a>・官方公告配圖</figcaption></figure>` : ''}
 <div class="card"><dl class="dl">
   ${v.maint ? `<dt>更新維護</dt><dd>${ymd(v.date)} ${esc(v.maint.s)} – ${v.maint.ed !== v.date ? ymd(v.maint.ed) + ' ' : ''}${esc(v.maint.e)}</dd>` : ''}
   ${nc.length ? `<dt>新角色</dt><dd><div class="chs" style="margin:0">${nc.map(([r, n]) => chip(D, n, r >= 6 ? ' lead' : '', r)).join('')}</div></dd>` : ''}
