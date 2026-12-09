@@ -140,7 +140,7 @@ enter.chronicle=function(){chartDraw();stormPaint();emit('chronicle')};
 
 /* ---------- 下一章：照台北時間的日期換說法 ---------- */
 function nextCh(kind){const N=NEXT_CH,today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),[,m,d]=N.date.split('-').map(Number),md=m+' 月 '+d+' 日';
-  const st=today<N.date?'soon':today===N.date?'today':'open',days=Math.round((Date.parse(N.date)-Date.parse(today))/864e5);
+  const st=dayState(N.date),days=Math.round((Date.parse(N.date)-Date.parse(today))/864e5);
   const T={tick:{soon:'第'+N.no+'章〈'+N.zh+'〉預定 '+md+'抵達台版',today:'第'+N.no+'章〈'+N.zh+'〉今天版本更新後在台版開放',open:'第'+N.no+'章〈'+N.zh+'〉已在台版開放，本館整理中'},
     card:{soon:'第'+N.no+'章 · '+md+'抵達台版',today:'第'+N.no+'章 · 今天在台版開放',open:'第'+N.no+'章 · 已在台版開放'},
     sub:{soon:N.ver+' · 還有 '+days+' 天',today:N.ver+' · 今天開放',open:N.ver+' · 本館整理中'},

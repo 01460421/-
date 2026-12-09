@@ -156,6 +156,7 @@ npm run live -- https://你的網域   # 部署後的實機檢查（32 項，會
 - **加一個小遊戲**：在 `assets/js/plus/games/` 放一個檔案，照 `arcade.js` 開頭寫的約定呼叫 `A.Arcade.add`，再到 `index.html` 和 `sw.js` 加上它。
 - **接龍的提示卡**：`assets/js/plus/social.js` 的 `PROMPTS`。
 - **下一章與它在台版開放的日子**：`config.js` 的 `NEXT_CH`。等那一章整理進館，再換成下一章。
+- **第十四章開放前後的三段文字**：放映廳尾聲的城堡（`film.js`）、名詞「卡美洛」和第 12 題（`data.js`）用 `dayState('2026-12-17')` 照日期換說法；等第十四章整理進館，換成正式的內容。
 - **新版本上線**：在 `assets/js/plus/versions.js` 的 `VERS` 加一列（版本號、台版官網的名稱、維護那一天、帶來的主線章節）。
 
 ## 權利聲明

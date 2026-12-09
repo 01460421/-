@@ -151,11 +151,14 @@ async function main() {
     await n.evaluate(() => { window.__A.Case.d.read.c0 = Date.now(); window.__A.Case.save(); }); await n.waitForTimeout(900);
     ok(await n.evaluate(() => window.__A.Guide.at() === 2), '手提箱裡有了序幕的戳記：前兩站自己記上，輪到第三站');
     await n.goto(BASE + '/#guide'); await n.waitForTimeout(500);
-    ok(await n.evaluate(() => document.querySelectorAll('.gd-route li').length === 8 && document.querySelectorAll('.gd-zone li').length === 21 && document.querySelector('.gd-bar').hidden), '導覽頁：八站、平面圖二十個房間；這一頁不重複顯示導覽條');
+    ok(await n.evaluate(() => document.querySelectorAll('.gd-route li').length === 8 && document.querySelectorAll('.gd-zone li').length === 21 && document.querySelector('.gd-bar').hidden), '導覽頁：八站、平面圖二十一個房間；這一頁不重複顯示導覽條');
     /* 版本紀錄與下一章（v2.3） */
     await n.goto(BASE + '/#versions'); await n.waitForTimeout(600);
     const vs = await n.evaluate(() => ({ rows: document.querySelectorAll('.vs-row').length, ch: [...document.querySelectorAll('.vs-ch')].map(a => a.getAttribute('href')), tick: [...document.querySelectorAll('.tick .next-ch')].every(x => x.textContent === window.__A.nextCh('tick')) }));
     ok(vs.rows === 32 && vs.ch.length === 14 && vs.ch[0] === '#c0' && vs.ch[13] === '#c13' && vs.tick, '版本紀錄：三十二個版本，序幕到第十三章都連到展間；跑馬燈照日期換說法（' + JSON.stringify(vs) + '）');
+    const c14 = await n.evaluate(() => { const st = dayState('2026-12-17'), t = TERMS.find(x => x.t === '卡美洛').d, q = QS.find(x => x.id === 'q12').cl.join(''), f = FILM.flatMap(a => a.shots || []).find(s => s.p === 'castle').cues.join('');
+      return { st, ok: !/未選擇的路/.test(q + f) && (st === 'soon' ? t.includes('12 月 17 日') && q.includes('12 月 17 日') && f.includes('十二月十七日') : t.includes('台版開放') && q.includes('台版') && f.includes('來到台版')) }; });
+    ok(c14.ok, '尾聲的城堡、名詞「卡美洛」、第 12 題照第十四章在台版的日期換說法（' + c14.st + '）');
     await n.goto(BASE + '/#hall'); await n.waitForTimeout(600);
     ok(await n.evaluate(() => { const b = document.querySelector('.vs-band'); return !!b && b.textContent.includes('第十四章') && b.getAttribute('href') === '#versions'; }), '大廳有「下一章」那一條，連到版本紀錄');
     const dl = await visitor('己');
