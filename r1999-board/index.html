@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>司辰布告欄｜重返未來：1999 台版公告・活動・卡池資料庫</title>
+<meta name="description" content="非官方的《重返未來：1999》台版資料站：把官網的每一則公告整理成可以查詢的活動、卡池、角色、衣著、禮包與版本資料，附上台北時間的倒數。">
+<meta name="theme-color" content="#11201c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=1.0.0">
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="司辰布告欄 首頁">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 10h14M9 15h14M9 20h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="var(--brass)"/></svg>
+      <span class="brand-t"><b>司辰布告欄</b><small>重返未來：1999 台版資料庫</small></span>
+    </a>
+    <button class="search-btn" type="button" data-act="search" aria-label="搜尋（快捷鍵 /）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>搜尋</span><kbd>/</kbd></button>
+    <button class="theme-btn" type="button" data-act="theme" aria-label="切換深淺色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+  </div>
+  <nav class="nav" aria-label="主要">
+    <a href="#/" data-nav="home">首頁</a>
+    <a href="#/news" data-nav="news">公告</a>
+    <a href="#/events" data-nav="events">活動</a>
+    <a href="#/banners" data-nav="banners">卡池</a>
+    <a href="#/chars" data-nav="chars">角色</a>
+    <a href="#/outfits" data-nav="outfits">衣著</a>
+    <a href="#/packs" data-nav="packs">禮包</a>
+    <a href="#/versions" data-nav="versions">版本</a>
+    <a href="#/about" data-nav="about">關於</a>
+  </nav>
+  <div class="clock" id="clock" aria-live="off"></div>
+</header>
+<main id="main" tabindex="-1"><div class="loading">整理布告中…</div></main>
+<footer class="foot">
+  <p>非官方的同好資料站。資料整理自《重返未來：1999》台版官網的公開公告，每一筆都附上原公告的連結；遊戲內容的權利屬於深藍互動（Bluepoch）與台版代理魔塊遊戲（Mover Games）。</p>
+  <p id="foot-meta"></p>
+</footer>
+<dialog class="search" id="search" aria-label="搜尋">
+  <form method="dialog" class="search-in">
+    <input id="q" type="search" placeholder="搜尋公告、活動、卡池、角色、衣著、禮包…" autocomplete="off" aria-label="搜尋">
+    <button type="submit" class="x" aria-label="關閉">Esc</button>
+  </form>
+  <ol id="qr" class="qr"></ol>
+</dialog>
+<script src="assets/data/meta.js?v=1.0.0"></script>
+<script src="assets/data/vers.js?v=1.0.0"></script>
+<script src="assets/data/posts.js?v=1.0.0"></script>
+<script src="assets/data/events.js?v=1.0.0"></script>
+<script src="assets/data/chars.js?v=1.0.0"></script>
+<script src="assets/data/outfits.js?v=1.0.0"></script>
+<script src="assets/data/packs.js?v=1.0.0"></script>
+<script src="assets/app.js?v=1.0.0"></script>
+</body>
+</html>
