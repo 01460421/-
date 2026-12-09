@@ -8,7 +8,7 @@ export default {
     return `${head('關於與資料來源', '一個非官方的《重返未來：1999》台版資源中心。下面寫明每一種資料從哪裡來、怎麼算，以及還不確定的地方。')}
 <div class="grid g2">
 <div class="card"><h3>公告與遊戲資料</h3><p>全部來自台版官網（re1999.movergames.com）的公開公告，共 ${D.posts.length} 則。整理程式把「版本活動一覽」拆成活動、卡池、衣著與禮包，從「更新維護公告」取出維護時間、新角色、新心相與補償。首頁、公告與系統狀態會再向官網查一次最新清單，還沒整理進來的新公告標成「新」。</p></div>
-<div class="card"><h3>圖片從哪裡來</h3><p>卡池、活動、衣著的圖取自官網公告的官方圖床。角色的頭像、直式卡面與立繪取自 GitHub 上的社群工具站 <a href="https://github.com/windbow27/kornblume" target="_blank" rel="noopener">Kornblume</a>，經 jsDelivr 依固定版本載入；台版譯名和角色編號的對照由本站的 tools/art.py 產生，108 位裡 107 位有圖。兩種圖本站都不另外存放，權利屬於遊戲官方。</p></div>
+<div class="card"><h3>圖片從哪裡來</h3><p>卡池、活動、衣著的圖取自官網公告的官方圖床。角色的頭像、直式卡面、立繪與靈感旗幟圖示取自 GitHub 上的社群工具站 <a href="https://github.com/windbow27/kornblume" target="_blank" rel="noopener">Kornblume</a>，從它的 GitHub Pages 站載入；台版譯名和角色編號的對照由本站的 tools/art.py 產生，108 位裡 107 位有圖。兩種圖本站都不另外存放，權利屬於遊戲官方。</p></div>
 <div class="card"><h3>時間怎麼算</h3><p>一律用台北時間（UTC+8）。公告只寫月日，年份依版本開始日推算。「版本更新後」以那一版維護公告的結束時間計算；維護公告還沒出來的版本暫以 10:00 估算。結束時間是公告寫的那一分鐘（例如 4:59）。</p></div>
 <div class="card"><h3>徵集機率</h3><p>六星 ${pct(MODEL.base6, 1)}、五星 ${pct(MODEL.base5, 1)}、四星 ${pct(MODEL.base4)}、三星 ${pct(MODEL.base3)}、二星 ${pct(MODEL.base2)}。連續 ${MODEL.softStart} 抽沒有六星，第 ${MODEL.softStart + 1} 抽起是 4%，之後每抽加 ${pct(MODEL.softStep, 1)}，第 ${MODEL.hard} 抽必出。平均 ${expectedPerSix().toFixed(2)} 抽一個六星，和社群公認的綜合機率 2.36% 一致。單 UP 限定池 50%，歪了下一個必定 UP；雙 UP 與自選池 70%（台版公告原文）。前 10 抽必出五星以上。</p>
 <p class="small muted">來源：官方在 Steam 的英文公告、台版版本活動一覽的卡池說明、中文 wiki 與攻略站（3DM、九遊、18183）。有爭議的地方：早期有說保底是 80 抽，但 2.36% 只有 70 抽才算得出來；同類限時池共用墊抽（官方原文 shares the same guarantee），歪了的大保底是否跨池沒有找到明文。</p></div>

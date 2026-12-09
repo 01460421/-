@@ -317,3 +317,14 @@ html.noimg .lihui, html.noimg .cav { display: none; }
   .grid:has(> .cc.has-art) { grid-template-columns: 1fr; }
   .cc.has-art { grid-template-columns: 82px auto minmax(0, 1fr); min-height: 168px; }
 }
+/* 靈感旗幟圖示（遊戲內圖示，來自 GitHub 的 Kornblume） */
+.aff b { font-weight: 700; }
+.aff.has-i { background: none; width: auto; border-radius: 0; gap: 1px; display: inline-flex; align-items: flex-start; height: 20px; }
+.aff.has-i b { display: none; }
+.aff .afi { display: block; width: 12px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.aff.big.has-i { height: 38px; } .aff.big .afi { width: 23px; height: 38px; }
+.aff.has-i:has(.img-err) { background: var(--mute); width: 20px; border-radius: 50%; justify-content: center; align-items: center; }
+.aff.has-i:has(.img-err) .afi { display: none; } .aff.has-i:has(.img-err) b { display: inline; }
+.aff.big.has-i:has(.img-err) { width: 38px; }
+.lihui .alogo { position: absolute; right: 14px; top: 14px; width: 64px; height: 64px; padding: 6px; border-radius: 50%; background: radial-gradient(circle, #1b2230, #0b0f16); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+html.noimg .lihui .alogo { display: none; }

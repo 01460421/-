@@ -1,12 +1,12 @@
 """從 GitHub 上的社群工具站 Kornblume（windbow27/kornblume）取角色圖的編號對照。
 
 只存「台版角色名 → 遊戲角色編號」這張表（js/lib/artmap.js），圖片本身不進 repo，
-瀏覽時從 jsDelivr 依固定的 commit 載入。用法：python3 tools/art.py [commit]
+瀏覽時從 Kornblume 的 GitHub Pages 站（windbow27.github.io/kornblume）載入。用法：python3 tools/art.py [commit]
 """
 import json, re, sys, urllib.request, os
 
 SHA = sys.argv[1] if len(sys.argv) > 1 else '7528d5a96e1cb0ea73f422518b11818ed2053c53'
-BASE = f'https://cdn.jsdelivr.net/gh/windbow27/kornblume@{SHA}'
+BASE = f'https://raw.githubusercontent.com/windbow27/kornblume/{SHA}'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 get = lambda p: json.load(urllib.request.urlopen(BASE + p, timeout=60))
 
@@ -29,7 +29,7 @@ for c in chars:
     i = by_name.get(k) or by_slug.get(k) if k else None
     if i: out[n] = i
     else: miss.append(n)
-js = ('// 由 tools/art.py 產生：台版角色名 → 遊戲角色編號（圖片來自 GitHub windbow27/kornblume，經 jsDelivr 載入）\n'
+js = ('// 由 tools/art.py 產生：台版角色名 → 遊戲角色編號（圖片來自 GitHub windbow27/kornblume 的 GitHub Pages 站）\n'
       f"export const ART_SHA = '{SHA}';\nexport const ART_ID = {json.dumps(out, ensure_ascii=False, sort_keys=True)};\n")
 open(os.path.join(ROOT, 'js/lib/artmap.js'), 'w', encoding='utf-8').write(js)
 print(f'{len(out)} 位有圖，{len(miss)} 位沒有：', '、'.join(miss))

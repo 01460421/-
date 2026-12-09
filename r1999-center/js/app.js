@@ -161,7 +161,7 @@ function openSearch() { if (!dlg.open) { dlg.showModal(); qi.value = ''; doSearc
 function bind() {
   window.addEventListener('hashchange', () => render());
   // 官方圖床偶爾失效：壞圖直接收起來，不留破圖框
-  document.addEventListener('error', ev => { const t = ev.target; if (t && t.tagName === 'IMG') { const b = t.closest('.pic, .hero-art'); (b || t).classList.add('img-err'); const h = t.closest('.has-art, .has-th'); if (h) h.classList.remove('has-art', 'has-th'); } }, true);
+  document.addEventListener('error', ev => { const t = ev.target; if (t && t.tagName === 'IMG') { if (t.matches('.afi, .av, .cav')) { t.classList.add('img-err'); return; } const b = t.closest('.pic, .hero-art'); (b || t).classList.add('img-err'); const h = t.closest('.has-art, .has-th'); if (h) h.classList.remove('has-art', 'has-th'); } }, true);
   document.addEventListener('click', ev => {
     const t = ev.target;
     const act = t.closest('[data-act]');
