@@ -15,7 +15,7 @@ export default {
     const { R, w } = workspace(ctx), p = w.p;
     const bosses = bossList(X.story);
     const ownedN = Object.keys(p.ch).length;
-    return `${head('編隊室', '排出你的隊伍：每隊三位上場、一位替補，各自搭配心相。下面會即時分析靈感克制、傷害類型、技能定位與估算數值，並指出適合與該避開的主線首領。')}
+    return `${head('編隊室', '每隊三位上場、一位替補，各配一個心相。排好以後會列出靈感克制、傷害類型、技能定位和估算數值，也會告訴你哪些主線首領好打、哪些最好避開。')}
 ${previewBar(w, R)}
 <div class="bx-top">${toolsBar()}${p.teams.length < B.TEAM_MAX ? '<button class="btn" type="button" id="tm-add">新增隊伍</button>' : ''}<span class="muted small">${ownedN ? `手提箱裡有 ${ownedN} 位角色可以選。` : '手提箱還是空的，選角色時會列出全部角色；先到<a href="#/box">我的手提箱</a>登記會更方便。'}</span></div>
 <div class="tm-list">${p.teams.map((t, ti) => teamCard(G, p, t, ti, bosses)).join('')}</div>

@@ -8,7 +8,7 @@ export default {
     const cnt = k => D.posts.filter(p => p.cat === k).length;
     const words = s.split(/\s+/).filter(Boolean);
     const L = D.posts.filter(p => (!c || p.cat === c) && (!y || p.date.startsWith(y)) && words.every(w => (p.title + p.ex).includes(w)));
-    return `${head('官方公告', '台版官網的每一則公告，標題連到官網原文。版本活動一覽與維護公告另外整理成<a href="#/versions">版本頁</a>；官網上本站還沒整理進來的新公告會標上「新」。')}
+    return `${head('官方公告', '台版官網的每一則公告，標題連到官網原文。版本活動一覽與維護公告另外整理成<a href="#/versions">版本頁</a>；官網已貼出、本站尚未整理的公告標「新」。')}
 <div class="filters" role="group" aria-label="類別">${filterChip('c', '', '全部', c, D.posts.length)}${Object.keys(CAT).filter(cnt).map(k => filterChip('c', k, CAT[k], c, cnt(k))).join('')}</div>
 <div class="filters">
   <select class="field" data-q="y" aria-label="年份"><option value="">全部年份</option>${years.map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select>

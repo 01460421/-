@@ -14,7 +14,7 @@ export default {
     const maxE = Math.max(14, ...scored.map(b => Math.abs(b.err)));
     const chart = lineChart({ w: 720, h: 180, xMin: 0, xMax: Math.max(1, pts.length - 1), yMin: -maxE, yMax: maxE, series: [{ pts, cls: 'ln' }], yTicks: [[-maxE, '-' + maxE + ' 天'], [0, '0'], [maxE, '+' + maxE + ' 天']], xTicks: scored.filter((b, i) => i % 4 === 0).map(b => [scored.indexOf(b), b.id]) });
     const starts = [last.date, ...fc.next.map(n => n.date)];
-    return `${head('版本預測', `台版的版本幾乎都在星期四更新，長度多半是五週或六週。每一期只用「它之前」的資料，從 ${RULES.length} 條規則裡挑到那時為止最準的一條去猜下一版的開始日，再和實際日期比對；所以下面的命中率是誠實的回測，沒有偷看答案。`)}
+    return `${head('版本預測', `台版幾乎都在星期四更新，一版多半五週或六週。每一期只用它之前的資料，從 ${RULES.length} 條規則裡挑當時最準的一條，猜下一版的開始日，再和實際日期比對。命中率就是這樣一期一期算出來的。`)}
 <div class="card"><div class="kpi">
   <div><b>${pct(fc.hit0)}</b><span>猜中確切日期</span></div>
   <div><b>${pct(fc.hit7)}</b><span>誤差在一週以內</span></div>

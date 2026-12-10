@@ -18,8 +18,8 @@ export default {
     const { G, D, X } = ctx, q = Object.fromEntries(ctx.q);
     const { R, w } = workspace(ctx), p = w.p;
     const A = B.analyze(G, R, p);
-    const top = `${head('箱子診斷', '把手提箱拆開來看：收集進度、靈感與星級的分布、養成深度、估算投入、還缺多少材料、心相是否對口，以及面對每一種靈感與主線首領時，箱子裡誰最派得上用場。')}${previewBar(w, R)}<div class="bx-top">${toolsBar()}<a class="btn" href="#/box">編輯手提箱</a><a class="btn" href="#/teams">編隊室</a></div>`;
-    if (!A.owned.length) return top + empty('手提箱還是空的', '先到<a href="#/box">我的手提箱</a>登記持有的角色，這裡就會開始分析。') + dialogs();
+    const top = `${head('箱子診斷', '把手提箱攤開來看：收集了多少、靈感和星級怎麼分布、養到多深、大概花了多少、還缺哪些材料、心相配得對不對，還有碰到各種靈感和主線首領時該派誰。')}${previewBar(w, R)}<div class="bx-top">${toolsBar()}<a class="btn" href="#/box">編輯手提箱</a><a class="btn" href="#/teams">編隊室</a></div>`;
+    if (!A.owned.length) return top + empty('手提箱還是空的', '先到<a href="#/box">我的手提箱</a>先登記你有的角色，這裡才有東西可以看。') + dialogs();
     const tot = A.pool.length;
     // 材料缺口設定
     const tg = { ins: q.ti || 'max', res: +(q.tr || 10), only: q.to || 'five' };
@@ -47,7 +47,7 @@ export default {
 <div class="card bs-k"><span>已養滿</span><b class="num">${A.full}</b><i>洞悉、等級、共鳴全滿</i></div>
 <div class="card bs-k"><span>六星估算投入</span><b class="num">${fmt(A.pulls6)}<small> 抽</small></b><i>約 ${fmt(A.rain6)} 雨滴</i></div>
 </div>
-<p class="muted small">「六星估算投入」＝六星的總份數（每位 1＋塑造）×每出一隻六星的期望抽數 ${A.per6.toFixed(1)}（依官方機率與保底），不含歪掉與五星以下，只是量級參考。</p>
+<p class="muted small">「六星估算投入」＝六星的總份數（每位 1＋塑造）×每出一位六星的期望抽數 ${A.per6.toFixed(1)}（依官方機率與保底），不含歪掉與五星以下，只是量級參考。</p>
 
 ${sec('靈感 × 星級', `<div class="tbl"><table class="bs-grid"><thead><tr><th>靈感</th>${[6, 5, 4, 3].map(r => `<th>${r}★</th>`).join('')}<th>合計</th></tr></thead><tbody>${B.AFFS.map(a => { const row = A.grid[a]; const o = [6, 5, 4, 3].reduce((s, r) => s + row[r].own, 0), t = [6, 5, 4, 3].reduce((s, r) => s + row[r].all, 0); return `<tr><th>${aff(a)}${a}</th>${[6, 5, 4, 3].map(r => `<td class="num" style="--f:${row[r].all ? row[r].own / row[r].all : 0}">${row[r].own}<small>/${row[r].all}</small></td>`).join('')}<td class="num"><b>${o}</b><small>/${t}</small></td></tr>`; }).join('')}</tbody></table></div>
 <div class="bs-two"><div><h4>傷害類型</h4>${bars(A.dmg, k => esc(k))}</div><div><h4>技能定位（自動判斷）</h4>${bars(A.roleCount, k => esc(k), A.owned.length)}</div></div>`, `${A.owned.length} 位`)}

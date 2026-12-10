@@ -5,7 +5,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.8.0';
+export const VERSION = '0.8.1';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -15,7 +15,7 @@ export const PAGES = {
   events:   ['活動列表', '每一版「版本活動一覽」拆出來的活動：時間、開啟條件、獎勵、包含的小活動', '', 'events'],
   banners:  ['卡池列表', '每一個徵集：主打六星與同池五星、自選範圍、限定與復刻、剩餘時間；可依類型與靈感篩選', '', 'banners'],
   forecast: ['版本預測', '照過去的更新節奏預測未來四個版本的開始日，逐期回測的命中率與誤差，以及預測的卡池檔期', '', 'forecast'],
-  plan:     ['存雨滴規劃', '填目前的雨滴、徵集券、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '', 'plan'],
+  plan:     ['存雨滴規劃', '填目前的雨滴、獨一律、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '', 'plan'],
   pity:     ['保底計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '', 'pity'],
   story:    ['主線關卡', '每一章的每一關：年份、介紹、活性消耗、出場敵人與等級、掉落；可以跨章搜尋關名、敵人與掉落', '', 'story'],
   enemies:  ['敵人檔案', '主線出現過的敵人：靈感、首領、遊戲內的說明文字，以及在哪幾關出現', '', 'enemies'],
@@ -45,7 +45,7 @@ export const PAGES = {
   e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'], p: ['心相詳情', '', '', 'psychube'], i: ['道具詳情', '', '', 'item'],
 };
 // 頁首的英文小標（1920 年代刊物式的欄目名），只是裝飾，螢幕閱讀器略過。
-const KICK = { box: 'The Suitcase', teams: 'Ensemble', boxstat: 'Diagnosis', codes: 'Redemption', story: 'The Chronicle', enemies: 'Rogues Gallery', music: 'Phonograph', items: 'Inventory', terms: 'Glossary', psychubes: 'Psychubes', gallery: 'The Gallery', materials: 'Workshop', home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
+const KICK = { box: 'The Suitcase', teams: 'Ensemble', boxstat: 'Diagnosis', codes: 'Redemption', story: 'The Chronicle', enemies: 'Rogues Gallery', music: 'Phonograph', items: 'Inventory', terms: 'Glossary', psychubes: 'Psychubes', gallery: 'The Gallery', materials: 'Workshop', home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Tariff', versions: 'Editions', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Addenda', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Editions' };
 const ROMAN = n => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((o, [v, r]) => { while (n >= v) { o += r; n -= v; } return o; }, '');
 export const NAV = [
   ['主頁', ['home']],

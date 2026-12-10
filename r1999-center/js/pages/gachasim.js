@@ -79,7 +79,7 @@ ${S.last.length ? sec('這一次', `<div class="gs-result">${S.last.map((p, i) =
 ${owned.length ? sec('我的收藏', `<div class="gs-owned">${owned.map(([n, k]) => { const r = (G.heroes[n] || {}).r || 0; return `<a href="#/c/${enc(n)}" class="${RC[r] || ''}">${artUrl(n, 'icon') ? `<img src="${artUrl(n, 'icon')}" alt="" loading="lazy">` : ''}<b>${esc(n)}</b><small>${k > 1 ? '塑造 ' + ROMAN[Math.min(5, k - 1)] + (k > 6 ? `・溢出 ${k - 6}` : '') : '★'.repeat(r)}</small></a>`; }).join('')}</div>`, `${owned.length} 位`) : ''}
 ${S.log.length ? sec('六星紀錄', `<div class="tbl"><table><thead><tr><th class="num">#</th><th>角色</th><th>結果</th><th class="num">墊了幾抽</th><th class="num">累計抽數</th></tr></thead><tbody>${S.log.slice().reverse().map((x, i) => `<tr><td class="num">${S.log.length - i}</td><td>${esc(x.n || '')}</td><td>${x.up ? '<span class="pill-ok">UP</span>' : '<span class="pill-bad">歪</span>'}</td><td class="num">${x.at}</td><td class="num">${x.total}</td></tr>`).join('')}</tbody></table></div>`) : ''}
 ${S.hist.length ? sec('最近 100 抽', `<div class="gs-hist">${S.hist.slice().reverse().map(x => `<span class="${RC[x.r]}" title="${esc(x.n)}・${x.r} 星">${esc(x.n)}</span>`).join('')}</div>`) : ''}
-<p class="small muted" style="margin-top:12px">模擬只是好玩：每一抽都是獨立的機率。真正的機率以遊戲內公示為準。角色圖取自 Kornblume。</p>`;
+<p class="small muted" style="margin-top:12px">模擬只是抽好玩的，每一抽都是獨立的機率；真正的機率看遊戲裡的公示。角色圖取自 Kornblume。</p>`;
   },
   mount(ctx, el) {
     const { store, D, G, now, setQ } = ctx;

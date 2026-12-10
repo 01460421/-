@@ -16,7 +16,7 @@ export default {
     const dist = sixDist(), maxD = Math.max(...dist);
     const distChart = lineChart({ w: 720, h: 150, xMin: 1, xMax: 70, yMin: 0, yMax: maxD, series: [{ pts: dist.slice(1).map((p, i) => [i + 1, p]), cls: 'ar', area: true }], xTicks: [1, 10, 20, 30, 40, 50, 60, 70].map(x => [x, x]), yTicks: [[0, '0'], [maxD, pct(maxD, 0)]] });
     const num = (key, val, lab, min, mx) => `<label>${lab}<input class="field" type="number" inputmode="numeric" data-q="${key}" value="${val}" min="${min}" max="${mx}"></label>`;
-    return `${head('保底計算', '照官方的機率與保底規則，把「要幾抽才抽得到 UP」算成精確的機率曲線（不是模擬）。填你現在墊了幾抽、上一個六星是不是歪了。')}
+    return `${head('保底計算', '照官方的機率和保底規則，直接算出每一抽抽到 UP 的機率，不是跑模擬。填你現在墊了幾抽、上一個六星有沒有歪。')}
 <div class="card"><div class="form">
   ${num('pity', pity, '目前已墊抽數（距上一個六星）', 0, 69)}
   ${num('k', k, '想抽到幾個 UP', 1, 6)}

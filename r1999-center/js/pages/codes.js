@@ -41,7 +41,7 @@ export default {
     const isNew = c => !firstVisit && !st.seen[key(c)];
     const nNew = list.filter(x => isNew(x.code)).length, nDone = list.filter(x => st.done[key(x.code)]).length;
     const [, name, tz] = SV.find(s => s[0] === sv);
-    body.innerHTML = list.length ? `<p class="muted small">${name}目前列出 ${list.length} 個兌換碼${nNew ? `，其中 <b>${nNew} 個是你上次來之後新增的</b>` : ''}；你已兌換 ${nDone} 個。期限以 ${tz} 為準。${data.tested ? `來源最近一次親自測試全部兌換碼是 ${esc(data.tested)}。` : ''}</p>
+    body.innerHTML = list.length ? `<p class="muted small">${name}目前列出 ${list.length} 個兌換碼${nNew ? `，其中 <b>${nNew} 個是你上次來之後新增的</b>` : ''}；你已兌換 ${nDone} 個。期限以 ${tz} 為準。${data.tested ? `來源最近一次把全部兌換碼實際試過，是 ${esc(data.tested)}。` : ''}</p>
 <div class="cd-list">${list.map(x => { const d = !!st.done[key(x.code)], o = others(x.code); return `<div class="card cd${d ? ' done' : ''}">
 <button type="button" class="cd-code" data-copy="${esc(x.code)}" aria-label="複製 ${esc(x.code)}"><b>${esc(x.code)}</b><span>複製</span></button>
 <div class="cd-meta">${isNew(x.code) ? '<span class="tag new">新</span>' : ''}${x.date ? `<span class="muted small">更新 ${esc(x.date)}</span>` : '<span class="muted small">長期</span>'}${x.note ? `<span class="small">${esc(x.note)}</span>` : ''}${o.length ? `<span class="tag">也能用於${o.join('、')}</span>` : ''}</div>

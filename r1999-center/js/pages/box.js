@@ -190,7 +190,7 @@ function pickSkin(T, x, c, p, commit) {
 }
 function editDefaults(T, p, commit) {
   const d = { ...p.def };
-  T.open(`<h2 id="bx-dlg-h">預設值</h2><p class="muted small">點未持有的角色時，會照這裡的設定持有。先把你箱子裡「最多角色的狀態」設成預設，登記起來最快；例如洞悉三、滿級、共鳴 10、零塑。按「完成」才會生效。</p>
+  T.open(`<h2 id="bx-dlg-h">預設值</h2><p class="muted small">點未持有的角色時，會照這裡的設定持有。把箱子裡最常見的養成狀態設成預設，登記最快；例如洞悉三、滿級、共鳴 10、零塑。按「完成」才會生效。</p>
 <div class="stps">${stepper('ins', '洞悉', d.ins === 'max' ? '最高' : d.ins, 0, 3, [['最高', 'max']])}${stepper('lv', '等級', d.lv === 'max' ? '最高' : d.lv, 1, 60, [['1', 1], ['最高', 'max']])}${stepper('res', '共鳴', d.res, 1, 15, [['5', 5], ['10', 10], ['15', 15]])}${stepper('por', '塑造', d.por, 0, 5)}</div>
 <p class="muted small">「最高」會依各角色的星級自動換算（例如三、四星的洞悉最高是 2）。</p>
 <div class="sheet-a"><button class="btn" value="x">取消</button><button type="button" class="btn primary" id="df-ok">完成</button></div>`);

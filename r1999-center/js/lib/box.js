@@ -232,8 +232,8 @@ export function teamReport(G, p, t, bosses = []) {
   if (on.length < 3) notes.push(['warn', `上場位置只有 ${on.length} 位，還有 ${3 - on.length} 個空位。`]);
   if (!mem.some(x => x.slot === 3)) notes.push(['info', '替補位置是空的；上場角色倒下時沒有人接手。']);
   mem.filter(x => x.missing).forEach(x => notes.push(['warn', `${x.n} 不在手提箱裡（可能是預覽別人的隊伍，或已取消持有）。`]));
-  if (!rl.has('治療') && !rl.has('護盾')) notes.push(['warn', '隊伍裡沒有治療或護盾技能，長期戰會比較吃力。']);
-  if (!rl.has('輸出')) notes.push(['warn', '沒有任何攻擊技能的角色，傷害會不足。']);
+  if (!rl.has('治療') && !rl.has('護盾')) notes.push(['warn', '隊伍裡沒有治療或護盾技能，打久了會吃力。']);
+  if (!rl.has('輸出')) notes.push(['warn', '全隊沒有攻擊技能，傷害不足。']);
   if (Object.keys(dmg).length === 1 && mem.length >= 3) notes.push(['info', `全隊都是${Object.keys(dmg)[0]}；遇到對應防禦特別高的敵人時沒有替代。`]);
   const sameAff = affs.filter(a => a === affs[0]).length === affs.length && affs.length >= 3;
   if (sameAff) notes.push(['info', `全隊都是「${affs[0]}」靈感：打「${ADV[affs[0]]}」很順，但碰到克制「${affs[0]}」的敵人會一起吃虧。`]);

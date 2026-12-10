@@ -15,7 +15,7 @@ export default {
     const tot = sumMats(need);
     const maxR = n => { const r = G.heroes[n].reson; return r.length ? r[r.length - 1].lv : 0; };
     const sel = (k, i, v, max, lbl) => `<label><span>${lbl}</span><select class="field" data-m="${i}:${k}">${Array.from({ length: max + 1 }, (_, n) => `<option${n === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
-    return `${head('養成規劃', '加入想養的角色，設定洞悉與共鳴的「目前」和「目標」，下面會算出總共需要的材料。規劃只存在這台裝置。')}
+    return `${head('養成規劃', '加入想養的角色，填洞悉和共鳴現在幾級、想養到幾級，就會算出總共要多少材料。規劃只存在這台裝置。')}
 <div class="filters"><select class="field" id="m-add" aria-label="加入角色"><option value="">＋ 加入角色…</option>${names.filter(n => !rows.some(x => x.n === n)).map(n => `<option>${esc(n)}</option>`).join('')}</select>${rows.length ? '<button class="btn" type="button" id="m-clear">清空</button>' : ''}</div>
 ${rows.length ? `<div class="plan-rows">${rows.map((x, i) => `<div class="card prow"><a class="prow-av" href="#/c/${enc(x.n)}?tab=grow">${artUrl(x.n, 'icon') ? `<img src="${artUrl(x.n, 'icon')}" alt="" loading="lazy">` : ''}<b>${esc(x.n)}</b></a>
   <div class="prow-f">${sel('i0', i, x.i0, 3, '洞悉 目前')}${sel('i1', i, x.i1, 3, '目標')}${maxR(x.n) ? sel('r0', i, x.r0, maxR(x.n), '共鳴 目前') + sel('r1', i, x.r1, maxR(x.n), '目標') : ''}</div>
