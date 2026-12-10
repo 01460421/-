@@ -12,7 +12,7 @@ export default {
     const L = all.filter(x => (!cn || x.n === cn) && (!a || (x.a || '').includes(a)) && (!k || x.k === k));
     const names = Object.keys(G.heroes).filter(n => G.heroes[n].skins.some(s => s.img)).sort((x, y) => x.localeCompare(y, 'zh-Hant'));
     const K = [['', '全部'], ['skin', '衣著'], ['base', '初始'], ['ins', '洞悉後']];
-    return `${head('美術館', `${all.length} 張衣著卡面，來自遊戲拆包素材。點一張可以看大圖與 Live2D 背景。`)}
+    return `${head('美術館', `共 ${all.length} 張衣著卡面，來自遊戲拆包素材。點一張可以看大圖與 Live2D 背景。`)}
 <div class="filters"><select class="field" data-q="c" aria-label="角色"><option value="">全部角色</option>${names.map(n => `<option${n === cn ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>${K.map(([v, l]) => filterChip('k', v, l, k)).join('')}<span class="count">${L.length} 張</span></div>
 <div class="filters" role="group" aria-label="靈感">${filterChip('a', '', '全部靈感', a)}${AFF.map(x => filterChip('a', x, aff(x) + ' ' + x, a)).join('')}</div>
 ${L.length ? `<div class="museum">${L.map((x, i) => `<button type="button" class="frame a-${(x.a || 'x')[0]}" data-show="${i}"><img src="${skinImg(x.s.id)}" alt="${esc(x.n)}・${esc(x.s.name)}" loading="lazy" decoding="async"><span class="plate"><b>${esc(x.s.k === 'base' ? x.n : x.s.name)}</b><small>${esc(x.n)}${x.s.des && x.s.des !== x.s.name ? '・' + esc(x.s.des) : ''}</small></span></button>`).join('')}</div>` : empty('沒有符合的卡面')}
