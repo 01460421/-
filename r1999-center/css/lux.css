@@ -632,3 +632,54 @@ h1, h2, h3, h4 { font-family: var(--font-h); }
 .row .d { font: 600 15.5px/1.5 var(--font-o); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .04em; color: var(--accent-ink); }
 .row .t b { font-family: var(--font-h); font-weight: 700; letter-spacing: .05em; font-size: 16px; }
 .row .ex { font-family: var(--font-k); letter-spacing: .03em; margin-top: 2px; }
+
+/* ======================================================================
+   審稿後修整（0.8.1）：藝術指導的意見
+   ====================================================================== */
+/* 角色頁：英文名不吃首字放大；主視覺收矮，立繪左緣羽化 */
+.char-hero .page-h p::first-letter { font: inherit; color: inherit; float: none; margin: 0; }
+.char-hero .en { font-size: 19px; letter-spacing: .14em; color: var(--gold-1); }
+.char-hero:not(.compact) { min-height: 0; align-items: center; }
+.char-hero:not(.compact) .lihui img:not(.sig) { width: auto; max-width: 100%; max-height: 440px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(180deg, transparent, #000 16%); mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(180deg, transparent, #000 16%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.char-hero:not(.compact) .page-h { padding-top: 36px; }
+.char-hero .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* 首頁封面：左側加暗幕，文字不再壓在主視覺上；走馬燈兩端淡出 */
+.cover::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--stage-2) 94%, transparent) 0, color-mix(in srgb, var(--stage-2) 74%, transparent) 34%, transparent 60%); }
+.cv-run { -webkit-mask-image: none; }
+.cv-strip { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(100vmax + 48px), #000 calc(100% - 100vmax - 48px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 calc(100vmax + 48px), #000 calc(100% - 100vmax - 48px), transparent 100%); }
+/* 數字牌滿版、標籤提亮 */
+.medals { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px; }
+.medals .stat::after { opacity: .06 !important; }
+.medals .stat span { color: #d9c9a0; }
+/* 工具頁的頁首收矮 */
+:root:is([data-hue="wine"], [data-hue="amethyst"], [data-hue="bronze"]) .page-h { padding-top: 22px; padding-bottom: 18px; }
+:root:is([data-hue="wine"], [data-hue="amethyst"], [data-hue="bronze"]) .page-h p::first-letter { font-size: 1.45em; margin-top: 2px; }
+/* 連結：墨色加金線，不再用鋼藍 */
+:root:not([data-skin="storm"]) #view a:not(.card):not(.btn):not(.chip):not(.cc):not(.bcard):not(.stat):not(.tag) { color: var(--ink); background-image: linear-gradient(var(--gold-2), var(--gold-2)); }
+:root:not([data-skin="storm"]) #view a:not(.card):not(.btn):not(.chip):not(.cc):not(.bcard):not(.stat):not(.tag):hover { color: var(--accent-ink); }
+:root:not([data-skin="storm"]) #view :is(.cover, .char-hero, .page-h, .stat) a:not(.btn):not(.chip):not(.tag) { color: var(--gold-1); }
+/* 狀態標籤與倒數：三種語氣，紅改酒紅 */
+.tag { min-height: 22px; display: inline-flex; align-items: center; font-size: 12px; }
+:root:not([data-skin="storm"]) .left:not(.ok):not(.mute) { color: #8e2f3a; }
+:root:not([data-skin="storm"])[data-theme="dark"] .left:not(.ok):not(.mute) { color: #e08a94; }
+@media (prefers-color-scheme: dark) { :root:not([data-skin="storm"]):not([data-theme="light"]) .left:not(.ok):not(.mute) { color: #e08a94; } }
+/* 日曆：今天改金線加菱形 */
+.g-today { background: var(--gold-2); width: 1px; }
+.g-today::before { content: ""; position: absolute; top: -4px; left: -4px; width: 9px; height: 9px; background: var(--gold-2); transform: rotate(45deg); }
+/* 手提箱：未持有改成褪色舊照片，不像沒載入 */
+.bx-card:not(.own) .bx-img img { filter: grayscale(1) sepia(.35) opacity(.6); }
+.bx-card:not(.own) .bx-img { border-color: #cdbb93; }
+/* 按鈕層級：一列只留一顆金色，其餘退成線框 */
+#view .btn.primary ~ .btn:not(.primary):not(.ghost) { background: none; background-image: none; box-shadow: none; border: 1px solid var(--gold-3); color: var(--ink); }
+/* 手機：區段標題不折行 */
+@media (max-width: 640px) {
+  .sec-h { flex-wrap: wrap; row-gap: 4px; }
+  .sec-h::before { min-width: 28px; font-size: 13px; }
+  .sec-h h2 { font-size: 19px; white-space: nowrap; letter-spacing: .08em; }
+  .sec-h h2::after { display: none; }
+  .sec-h > :last-child:not(h2) { flex-basis: 100%; text-align: right; }
+  .medals { grid-template-columns: 1fr 1fr !important; }
+  .cover::after { background: color-mix(in srgb, var(--stage-2) 55%, transparent); }
+}
+.char-hero .meta .star { margin-left: 4px; font-size: 22px; color: var(--gold-2); }
+.char-hero .page-h > div { max-width: 460px; }
