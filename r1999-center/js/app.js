@@ -5,7 +5,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.6.0';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -17,6 +17,8 @@ export const PAGES = {
   forecast: ['版本預測', '照過去的更新節奏預測未來四個版本的開始日，逐期回測的命中率與誤差，以及預測的卡池檔期', '', 'forecast'],
   plan:     ['存雨滴規劃', '填目前的雨滴、徵集券、墊抽與收入，推算到每一個未來卡池能抽幾抽，勾想抽的池看夠不夠', '', 'plan'],
   pity:     ['保底計算', '依官方機率與保底規則算出抽到 UP 的機率曲線：墊了幾抽、是否大保底、要幾抽才有五成或九成', '', 'pity'],
+  story:    ['主線關卡', '每一章的每一關：年份、介紹、活性消耗、出場敵人與等級、掉落；可以跨章搜尋關名、敵人與掉落', '', 'story'],
+  enemies:  ['敵人檔案', '主線出現過的敵人：靈感、首領、遊戲內的說明文字，以及在哪幾關出現', '', 'enemies'],
   items:    ['道具圖鑑', '養成材料與貨幣的說明、用途、稀有度與取得關卡（主線困難與一般關卡、合成、鑑定），以及哪些角色會用到', '', 'items'],
   music:    ['留聲機', '遊戲裡留聲機收錄的唱片：依專輯瀏覽，每一首的介紹、角色評語、長度，並連到官方原聲聆聽', '', 'music'],
   terms:    ['術語詞典', '技能與心相說明裡的【狀態】與術語：每一個詞的效果，以及哪些角色的技能會用到它', '', 'terms'],
@@ -38,13 +40,13 @@ export const PAGES = {
   e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'], p: ['心相詳情', '', '', 'psychube'], i: ['道具詳情', '', '', 'item'],
 };
 // 頁首的英文小標（1920 年代刊物式的欄目名），只是裝飾，螢幕閱讀器略過。
-const KICK = { music: 'Phonograph', items: 'Inventory', terms: 'Glossary', psychubes: 'Psychubes', gallery: 'The Gallery', materials: 'Workshop', home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
+const KICK = { story: 'The Chronicle', enemies: 'Rogues Gallery', music: 'Phonograph', items: 'Inventory', terms: 'Glossary', psychubes: 'Psychubes', gallery: 'The Gallery', materials: 'Workshop', home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
 const ROMAN = n => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((o, [v, r]) => { while (n >= v) { o += r; n -= v; } return o; }, '');
 export const NAV = [
   ['主頁', ['home']],
   ['即時資訊', ['news', 'calendar', 'events', 'banners']],
   ['預測與規劃', ['forecast', 'plan', 'pity', 'gachasim', 'materials']],
-  ['圖鑑', ['chars', 'psychubes', 'gallery', 'music', 'items', 'terms', 'outfits', 'packs', 'versions']],
+  ['圖鑑', ['chars', 'psychubes', 'story', 'enemies', 'gallery', 'music', 'items', 'terms', 'outfits', 'packs', 'versions']],
   ['我的', ['favs', 'settings']],
   ['關於本站', ['whatsnew', 'updates', 'status', 'about']],
 ];

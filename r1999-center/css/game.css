@@ -330,3 +330,32 @@ body.summoning { overflow: hidden; }
 .gc-name .aff { transform: none; flex: none; } .gc-name .aff.has-i { height: 14px; } .gc-name .aff .afi { width: 9px; height: 14px; }
 .gc-name > span:last-child, .gc-name { min-width: 0; }
 .gc-nm { overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== 0.6.0 主線關卡、敵人檔案 ===== */
+.chap-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 8px; scrollbar-width: thin; }
+.chap { flex: none; display: grid; gap: 2px; min-width: 110px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: var(--r-s); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.chap b { font: 700 13px var(--font-o, serif); letter-spacing: .08em; color: var(--accent-ink); } .chap span { font-size: 13px; white-space: nowrap; }
+.chap.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.chap-h { margin: 10px 0 16px; } .chap-h small { color: var(--accent-ink); letter-spacing: .14em; } .chap-h h2 { margin: 2px 0; font: 700 28px var(--font-h); }
+.chap-h .en { margin: 0; font: italic 16px var(--font-o, serif); color: var(--mute); }
+.chap-h .note { margin: 10px 0 0; padding: 8px 12px; border-left: 2px solid #c0392b; background: color-mix(in srgb, #c0392b 8%, transparent); font-size: 13.5px; }
+.stages { display: grid; gap: 10px; }
+.stage { display: grid; grid-template-columns: 74px 1fr; gap: 16px; padding: 14px 16px; border: 1px solid var(--line2); border-radius: var(--r-s); background: var(--card); scroll-margin: 90px; }
+.stage.plain { background: transparent; } .stage.hit { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.stage-no b { display: block; font: 700 22px var(--font-o, serif); color: var(--accent-ink); font-variant-numeric: lining-nums; } .stage-no small { color: var(--mute); font: 13px var(--font-o, serif); }
+.stage h3 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 4px; font: 700 17px var(--font-h); }
+.stage h3 .cost { font: 500 12.5px var(--font); color: var(--mute); } .stage h3 .small { font: 400 12.5px var(--font); margin-left: auto; }
+.stage p { margin: 0 0 8px; line-height: 1.8; color: var(--ink2); font-size: 14.5px; }
+.foes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.foe { display: inline-flex; gap: 5px; align-items: center; padding: 3px 10px 3px 6px; border: 1px solid var(--line2); border-radius: 999px; background: var(--panel); color: var(--ink); text-decoration: none; font-size: 13px; }
+.foe small { color: var(--mute); font: 12px var(--font-o, serif); } .foe em, .foe-card em { padding: 0 6px; border-radius: 3px; background: #8e2b20; color: #fff; font: 700 11px/1.6 var(--font); font-style: normal; }
+.foe.boss { border-color: #b4543f; } .foe:hover { border-color: var(--accent); }
+.drops { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; } .drops small { color: var(--mute); }
+.foe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.foe-card { padding: 14px 16px; border: 1px solid var(--line2); border-radius: var(--r-s); background: var(--card); }
+.foe-card.boss { border-color: color-mix(in srgb, #b4543f 60%, var(--line2)); }
+.foe-card h3 { display: flex; gap: 8px; align-items: center; margin: 0; font: 700 17px var(--font-h); }
+.foe-card .en { margin: 2px 0 0; font: italic 14px var(--font-o, serif); color: var(--mute); }
+.foe-d { margin: 8px 0; white-space: pre-line; line-height: 1.85; font-size: 14px; color: var(--ink2); }
+.foe-at { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; } .foe-at small { color: var(--mute); }
+@media (max-width: 760px) { .stage { grid-template-columns: 1fr; gap: 4px; } .stage-no { display: flex; gap: 8px; align-items: baseline; } .foe-grid { grid-template-columns: 1fr; } }
