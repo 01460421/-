@@ -53,5 +53,10 @@
       "destination": "/404",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/codes.js": {
+      "includeFiles": "data/codes.json"
+    }
+  }
 }

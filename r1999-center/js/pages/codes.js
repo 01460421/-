@@ -22,7 +22,11 @@ export default {
     const body = el.querySelector('#cd-body');
     let data;
     try {
-      if (!cache || Date.now() - cacheAt > 10 * 60e3) { const r = await fetch('/api/codes'); data = await r.json(); if (!r.ok) throw new Error(data.error || r.status); cache = data; cacheAt = Date.now(); }
+      if (!cache || Date.now() - cacheAt > 10 * 60e3) {
+        try { const r = await fetch('/api/codes'); data = await r.json(); if (!r.ok || !Object.keys(data.servers || {}).length) throw new Error(data.error || r.status); }
+        catch (e) { const r = await fetch('data/codes.json'); if (!r.ok) throw e; data = { ...(await r.json()), snapshot: true }; }
+        cache = data; cacheAt = Date.now();
+      }
       data = cache;
     } catch (e) {
       body.innerHTML = empty('暫時讀不到兌換碼', `來源暫時沒有回應（${esc(e.message)}）。可以直接到<a href="https://forum.gamer.com.tw/C.php?bsn=75028&snA=2034" target="_blank" rel="noopener">巴哈姆特兌換碼集中串</a>查看。`);
@@ -42,7 +46,7 @@ export default {
 <button type="button" class="cd-code" data-copy="${esc(x.code)}" aria-label="複製 ${esc(x.code)}"><b>${esc(x.code)}</b><span>複製</span></button>
 <div class="cd-meta">${isNew(x.code) ? '<span class="tag new">新</span>' : ''}${x.date ? `<span class="muted small">更新 ${esc(x.date)}</span>` : '<span class="muted small">長期</span>'}${x.note ? `<span class="small">${esc(x.note)}</span>` : ''}${o.length ? `<span class="tag">也能用於${o.join('、')}</span>` : ''}</div>
 <label class="cd-done"><input type="checkbox" data-done="${esc(x.code)}"${d ? ' checked' : ''}>已兌換</label></div>`; }).join('')}</div>
-<p class="muted small">資料來源：<a href="${esc(data.source)}" target="_blank" rel="noopener">巴哈姆特《重返未來：1999》板・兌換碼集中串</a>（${esc(data.updated || '')}），由本站每小時讀取一次；最後讀取 ${esc(new Date(data.fetched).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }))}。發現錯誤請到原串回報。</p>`
+<p class="muted small">資料來源：<a href="${esc(data.source)}" target="_blank" rel="noopener">巴哈姆特《重返未來：1999》板・兌換碼集中串</a>（${esc(data.updated || '')}），${data.snapshot ? '目前來源暫時讀不到，顯示的是本站存下的快照，' : '由本站每小時讀取一次；'}${data.snapshot ? '快照時間' : '最後讀取'} ${esc(new Date(data.fetched).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }))}。發現錯誤請到原串回報。</p>`
       : empty(`${name}目前沒有列出的兌換碼`);
     // 標記為看過（下一次進來才不會再顯示「新」）
     list.forEach(x => { st.seen[key(x.code)] = st.seen[key(x.code)] || Date.now(); });

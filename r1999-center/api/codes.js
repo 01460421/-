@@ -53,8 +53,16 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     return res.status(200).json({ fetched: new Date().toISOString(), source: THREAD, ...data });
   } catch (e) {
-    res.setHeader('Cache-Control', 'public, s-maxage=300');
-    return res.status(502).json({ error: 'upstream unavailable', source: THREAD, servers: {} });
+    // 讀不到來源：回傳建置時存下的快照（data/codes.json），並標明是快照。
+    try {
+      const snap = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'codes.json'), 'utf8'));
+      res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
+      return res.status(200).json({ ...snap, snapshot: true });
+    } catch (e2) {
+      res.setHeader('Cache-Control', 'public, s-maxage=300');
+      return res.status(502).json({ error: 'upstream unavailable', source: THREAD, servers: {} });
+    }
   }
 };
 module.exports.parse = parse;
+module.exports.THREAD = THREAD;
