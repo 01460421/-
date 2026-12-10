@@ -2,7 +2,9 @@
 (function () {
   try {
     var s = JSON.parse(localStorage.getItem('r1999c-v1') || '{}'), r = document.documentElement;
-    if (s.skin && s.skin !== 'classic') r.dataset.skin = s.skin;
+    // 沒有自己選過外觀的人，一律用預設的文青版
+    var k = s.skinPicked && s.skin ? s.skin : 'literary';
+    if (k !== 'classic') r.dataset.skin = k;
     if (s.theme === 'dark' || s.theme === 'light') r.dataset.theme = s.theme;
-  } catch (e) { /* 私密模式 */ }
+  } catch (e) { document.documentElement.dataset.skin = 'literary'; }
 })();

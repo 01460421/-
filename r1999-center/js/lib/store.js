@@ -1,6 +1,6 @@
 // 本機儲存：設定、收藏、規劃。全部包 try/catch，私密模式或封鎖儲存時照常運作（只是記不住）。
 const KEY = 'r1999c-v1';
-const DEF = { skin: 'classic', theme: 'auto', favs: [], plan: null, sim: null, navClosed: [], imgs: true, home: { hide: [] }, seen: {}, lastVisit: 0 };
+const DEF = { skin: 'literary', skinPicked: false, theme: 'auto', favs: [], plan: null, sim: null, navClosed: [], imgs: true, home: { hide: [] }, seen: {}, lastVisit: 0 };
 let mem = null;
 const fresh = () => JSON.parse(JSON.stringify(DEF));
 /** 只留認得的欄位型別：陣列要是陣列、物件要是物件，其餘型別不合就用預設值；不認得的欄位（手提箱、編隊等）原樣保留。 */
@@ -20,6 +20,7 @@ function clean(o) {
 function read() {
   if (mem) return mem;
   try { mem = clean(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { mem = fresh(); }
+  if (!mem.skinPicked) mem.skin = 'literary';
   return mem;
 }
 function write() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 私密模式 */ } }

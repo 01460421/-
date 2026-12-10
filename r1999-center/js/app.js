@@ -256,7 +256,7 @@ function bind() {
 }
 export function applySkin(skin, theme) {
   const r = document.documentElement;
-  if (skin) { store.set('skin', skin); if (skin === 'classic') delete r.dataset.skin; else r.dataset.skin = skin; }
+  if (skin) { store.set('skin', skin); store.set('skinPicked', true); if (skin === 'classic') delete r.dataset.skin; else r.dataset.skin = skin; }
   if (theme) { store.set('theme', theme); if (theme === 'auto') delete r.dataset.theme; else r.dataset.theme = theme; }
   r.classList.toggle('noimg', store.get('imgs') === false);
   const s = SKINS.find(x => x[0] === (store.get('skin') || 'classic'));
