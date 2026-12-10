@@ -25,7 +25,7 @@ export default {
     }
     const kinds = KORDER.filter(x => x !== 'shop' && D.events.some(e => vs.includes(e.ver) && e.kind === x));
     const opts = [[def, next ? `目前與下一版（${cur.id}＋${next.id}）` : `目前（${cur.id}）`], ...D.vers.slice().reverse().map(v => [v.id, `${v.id}「${v.name}」`]), ['all', '全部版本（較寬）']];
-    return `${head('活動日曆', '每一版「版本活動一覽」裡有時間的內容排成時間軸。時間是台北時間，「版本更新後」以維護結束計算；斜線條是照過去節奏<a href="#/forecast">預測</a>的卡池檔期。')}
+    return `${head('活動日曆', '<span class="lede">一個版本攤平在案上，便是一幅長卷；何時起，何時迄，雨落之前，尚可從容。</span>每一版「版本活動一覽」裡有時間的內容排成時間軸。時間是台北時間，「版本更新後」以維護結束計算；斜線條是照過去節奏<a href="#/forecast">預測</a>的卡池檔期。')}
 <div class="filters">
   <select class="field" data-q="v" aria-label="範圍">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === vsel ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
   <label class="check"><input type="checkbox" id="pred" ${pred ? 'checked' : ''}> 顯示預測檔期</label>

@@ -21,7 +21,7 @@ function serve() {
   const ev = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/events.json'))), vers = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/vers.json')));
   const ban = ev.find(e => e.kind === 'banner' && e.ver === vers.at(-2).id && e.chars), shop = ev.find(e => e.kind === 'shop'), outfit = ev.find(e => e.kind === 'outfit');
   const E = encodeURIComponent;
-  const routes = ['', 'music', 'music?t=2', 'items', 'items?k=cur', 'terms', 'terms?q=%E6%8E%A7%E5%88%B6', 'c/37?tab=stat', 'c/37?tab=voice', 'news', 'news?c=maint', 'calendar', 'calendar?v=all', 'calendar?k=banner', 'events', 'events?st=soon', 'events?v=all&k=gift', 'banners', 'banners?g=%E9%99%90%E5%AE%9A&a=%E6%98%9F', 'forecast', 'plan', 'pity', 'pity?pity=50&g=1&k=2&up=2', 'gachasim', 'chars', 'chars?r=6&s=last', 'outfits', 'packs', 'packs?p=c&live=1', 'versions', 'favs', 'settings', 'whatsnew', 'updates', 'status', 'about',
+  const routes = ['', 'music', 'music?t=2', 'items', 'items?k=cur', 'terms', 'terms?q=%E6%8E%A7%E5%88%B6', 'c/37?tab=stat', 'c/37?tab=voice', 'news', 'news?c=maint', 'calendar', 'calendar?v=all', 'calendar?k=banner', 'events', 'events?st=soon', 'events?v=all&k=gift', 'banners', 'banners?g=%E9%99%90%E5%AE%9A&a=%E6%98%9F', 'forecast', 'plan', 'pity', 'pity?pity=50&g=1&k=2&up=2', 'gachasim', 'chars', 'chars?r=6&s=last', 'outfits', 'packs', 'packs?p=c&live=1', 'versions', 'favs', 'settings', 'whatsnew', 'updates', 'status', 
     'e/' + E(ban.id), 'e/' + E(shop.id), 'e/' + E(outfit.id), 'c/' + E(ban.chars[0].n), 'v/1.0', 'v/S01', 'v/' + vers.at(-1).id, 'nope', 'e/zzz'];
   const b = await chromium.launch();
   let fail = 0, n = 0;
@@ -101,8 +101,8 @@ function serve() {
     if (label === '手機') {
       await p.locator('.bnav button[data-act="menu"]').click(); await p.waitForTimeout(300);
       check(await p.evaluate(() => document.body.classList.contains('nav-open')), '手機 選單打不開');
-      await p.locator('#side a[href="#/about"]').click(); await p.waitForTimeout(300);
-      check(/#\/about/.test(p.url()) && !(await p.evaluate(() => document.body.classList.contains('nav-open'))), '手機 選單點了沒有換頁或沒有關');
+      await p.locator('#side a[href="#/updates"]').click(); await p.waitForTimeout(300);
+      check(/#\/updates/.test(p.url()) && !(await p.evaluate(() => document.body.classList.contains('nav-open'))), '手機 選單點了沒有換頁或沒有關');
     }
     if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, label + '.png') });
     check(errs.length === 0, `${label} 錯誤：${errs.slice(0, 3).join(' / ')}`);

@@ -23,9 +23,9 @@ export function wireTools(ctx, el, w, R, refresh) {
   el.querySelectorAll('[data-bx]').forEach(b => b.addEventListener('click', async () => {
     const k = b.dataset.bx;
     if (k === 'leave') { B.endPreview(); refresh(); }
-    if (k === 'import') { if (confirm('用這份分享覆蓋你自己的手提箱與編隊？原本的資料會被取代。')) { store.set('box', w.p); B.endPreview(); refresh(); } }
+    if (k === 'import') { if (confirm('用這份分享覆蓋你的手提箱與編隊？')) { store.set('box', w.p); B.endPreview(); refresh(); } }
     if (k === 'share') {
-      open(`<h2 id="bx-dlg-h">分享網址</h2><p class="muted small">網址本身就包含整個手提箱與編隊，不會上傳到任何地方。對方打開時會先進入預覽，不會直接覆蓋他的資料。</p><div class="bx-url"><input class="field" id="bx-url" readonly value="產生中……" aria-label="分享網址"><button class="btn primary" type="button" id="bx-copy">複製</button></div><p class="muted small" id="bx-len"></p><div class="sheet-a"><button class="btn" value="x">關閉</button></div>`);
+      open(`<h2 id="bx-dlg-h">分享網址</h2><p class="muted small">資料都寫在網址裡，不經過伺服器。對方打開只是預覽。</p><div class="bx-url"><input class="field" id="bx-url" readonly value="產生中……" aria-label="分享網址"><button class="btn primary" type="button" id="bx-copy">複製</button></div><p class="muted small" id="bx-len"></p><div class="sheet-a"><button class="btn" value="x">關閉</button></div>`);
       try {
         const code = await B.encode(w.p, G), url = location.origin + location.pathname + '#/share?c=' + code;
         const inp = form.querySelector('#bx-url'); inp.value = url; inp.select();
@@ -34,7 +34,7 @@ export function wireTools(ctx, el, w, R, refresh) {
       } catch (err) { form.querySelector('#bx-url').value = '產生失敗：' + err.message; }
     }
     if (k === 'export') {
-      open(`<h2 id="bx-dlg-h">匯出圖片</h2><p class="muted small">匯出的是你現在正在看的內容${w.preview ? '（目前是別人的分享預覽）' : ''}。圖片寬 1480 像素。</p>
+      open(`<h2 id="bx-dlg-h">匯出圖片</h2><p class="muted small">匯出目前畫面${w.preview ? '（目前是別人的分享預覽）' : ''}，寬 1480 像素。</p>
 <fieldset class="bx-radio"><legend>範圍</legend><label><input type="radio" name="sc" value="teams">只有編隊</label><label><input type="radio" name="sc" value="pool">只有持有角色與心相</label><label><input type="radio" name="sc" value="both" checked>編隊＋持有</label></fieldset>
 <div class="bx-out" id="bx-out"></div><div class="sheet-a"><button class="btn" value="x">關閉</button><button class="btn primary" type="button" id="bx-go">產生圖片</button></div>`);
       form.querySelector('#bx-go').addEventListener('click', async e => {
@@ -80,16 +80,16 @@ export default {
     const futN = R.filter(x => x.future).length;
     const base = R.filter(x => !x.future || p.future);
     const nOwn = base.filter(x => p.ch[x.n]).length;
-    const top = `${head('我的手提箱', '登記你持有的角色與心相。點一下角色就持有，再點開設定等級、洞悉、共鳴、塑造與衣著；心相點一下持有、再點升增幅。資料只存在這台裝置，可以用網址或圖片分享。')}
+    const top = `${head('我的手提箱', '<span class="lede">手提箱不大，卻裝得下一整個時代的同行者。</span>登記你持有的角色與心相。點一下角色就持有，再點開設定等級、洞悉、共鳴、塑造與衣著；心相點一下持有、再點升增幅。資料只存在這台裝置，可以用網址或圖片分享。')}
 ${previewBar(w, R)}
-<div class="bx-top"><label class="bx-id"><span>ID</span><input class="field" id="bx-id" maxlength="${B.ID_MAX}" value="${esc(p.id)}" placeholder="顯示在匯出圖片最上方（20 字內）" aria-label="ID"></label>
+<div class="bx-top"><label class="bx-id"><span>ID</span><input class="field" id="bx-id" maxlength="${B.ID_MAX}" value="${esc(p.id)}" placeholder="顯示在匯出圖上（20 字內）" aria-label="ID"></label>
 <button class="btn" type="button" id="bx-def">預設值</button>${toolsBar()}</div>
 <nav class="tabs" role="tablist"><a role="tab" href="#/box" aria-selected="${tab === 'ch'}">角色 <span class="n">${nOwn}/${base.length}</span></a><a role="tab" href="#/box?tab=eq" aria-selected="${tab === 'eq'}">心相 <span class="n">${Object.keys(p.eq).length}/${G.equips.length}</span></a></nav>`;
     if (tab === 'eq') {
       const rr = q.r ? +q.r : 0;
       const list = G.equips.filter(e => (!rr || e.rare + 1 === rr) && (own === 'all' || (own === 'own') === !!p.eq[e.id]) && (!kw || (e.name + e.en + e.skill + e.eff).toLowerCase().includes(kw))).slice().sort((a, b) => b.rare - a.rare || b.id - a.id);
       return `${top}
-<div class="filters"><input class="field" data-q="q" value="${esc(q.q || '')}" placeholder="搜尋心相名稱或效果" aria-label="搜尋心相">
+<div class="filters"><input class="field" data-q="q" value="${esc(q.q || '')}" placeholder="搜尋心相或效果" aria-label="搜尋心相">
 ${filterChip('own', 'all', '全部', own)}${filterChip('own', 'own', '持有', own)}${filterChip('own', 'not', '未持有', own)}
 ${[6, 5, 4, 3, 2].map(r => filterChip('r', String(r), r + '★', q.r || '')).join('')}
 <button class="btn ghost" type="button" id="bx-eqall">全部設為持有</button><button class="btn ghost" type="button" id="bx-eqnone">全部取消</button></div>
@@ -103,7 +103,7 @@ ${dialogs()}`;
     const a = q.a || '', rr = q.r ? +q.r : 0, dm = q.dmg || '';
     const list = base.filter(x => (!a || x.a === a) && (!rr || x.r === rr) && (!dm || x.dmg === dm) && (own === 'all' || (own === 'own') === !!p.ch[x.n]) && (!kw || (x.n + ' ' + x.en).toLowerCase().includes(kw)));
     return `${top}
-<div class="filters"><input class="field" data-q="q" value="${esc(q.q || '')}" placeholder="搜尋角色（中文或英文名）" aria-label="搜尋角色">
+<div class="filters"><input class="field" data-q="q" value="${esc(q.q || '')}" placeholder="搜尋角色" aria-label="搜尋角色">
 ${filterChip('own', 'all', '全部', own)}${filterChip('own', 'own', '持有', own)}${filterChip('own', 'not', '未持有', own)}
 ${[6, 5, 4, 3].map(r => filterChip('r', String(r), r + '★', q.r || '')).join('')}</div>
 <div class="filters">${B.AFFS.map(x => filterChip('a', x, aff(x) + x, a)).join('')}${filterChip('dmg', '現實創傷', '現實', dm)}${filterChip('dmg', '精神創傷', '精神', dm)}</div>
@@ -130,7 +130,7 @@ ${dialogs()}`;
     const tg = (id, f) => { const b = el.querySelector(id); if (b) b.addEventListener('click', f); };
     tg('#bx-art', () => { p.art = p.art === 'ins' ? 'base' : 'ins'; commit(); });
     tg('#bx-fut', () => { p.future = !p.future; commit(); });
-    tg('#bx-eqall', () => { if (confirm('把全部心相設為持有（已持有的保留原本的增幅）？之後再把沒有的點掉就好。')) { G.equips.forEach(e => { p.eq[e.id] = p.eq[e.id] || 1; }); p.eqAll = true; commit(); } });
+    tg('#bx-eqall', () => { if (confirm('全部心相設為持有？已持有的增幅不變。')) { G.equips.forEach(e => { p.eq[e.id] = p.eq[e.id] || 1; }); p.eqAll = true; commit(); } });
     tg('#bx-eqnone', () => { if (confirm('取消全部心相的持有？')) { p.eq = {}; p.eqAll = false; commit(); } });
     tg('#bx-def', () => editDefaults(T, p, commit));
     el.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', e => {
@@ -190,9 +190,9 @@ function pickSkin(T, x, c, p, commit) {
 }
 function editDefaults(T, p, commit) {
   const d = { ...p.def };
-  T.open(`<h2 id="bx-dlg-h">預設值</h2><p class="muted small">點未持有的角色時，會照這裡的設定持有。把箱子裡最常見的養成狀態設成預設，登記最快；例如洞悉三、滿級、共鳴 10、零塑。按「完成」才會生效。</p>
+  T.open(`<h2 id="bx-dlg-h">預設值</h2><p class="muted small">點未持有的角色，就照這裡的設定登記。按「完成」生效。</p>
 <div class="stps">${stepper('ins', '洞悉', d.ins === 'max' ? '最高' : d.ins, 0, 3, [['最高', 'max']])}${stepper('lv', '等級', d.lv === 'max' ? '最高' : d.lv, 1, 60, [['1', 1], ['最高', 'max']])}${stepper('res', '共鳴', d.res, 1, 15, [['5', 5], ['10', 10], ['15', 15]])}${stepper('por', '塑造', d.por, 0, 5)}</div>
-<p class="muted small">「最高」會依各角色的星級自動換算（例如三、四星的洞悉最高是 2）。</p>
+<p class="muted small">「最高」依星級換算，三、四星的洞悉最高是 2。</p>
 <div class="sheet-a"><button class="btn" value="x">取消</button><button type="button" class="btn primary" id="df-ok">完成</button></div>`);
   wireSteppers(T.form, d);
   T.form.querySelector('#df-ok').addEventListener('click', () => { p.def = { ...p.def, ...d }; T.dlg.close(); commit(); });

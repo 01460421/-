@@ -41,7 +41,7 @@ function skills(h) {
   <p class="sk-d">${skillText(s.desc)}</p>
   ${s.low && s.low !== s.desc ? `<details><summary>一階的效果</summary><p class="sk-d">${skillText(s.low)}</p></details>` : ''}
   ${s.art ? `<p class="sk-art">${esc(s.art)}</p>` : ''}
-</article>`).join('')}</div><p class="muted small">技能文字來自遊戲資料，${h.skills.some(s => s.low) ? '主文是三階（最高）效果，展開可看一階。' : ''}用 OpenCC 從簡體轉成繁體，用詞可能和台版不完全一樣。</p>`;
+</article>`).join('')}</div><p class="muted small">${h.skills.some(s => s.low) ? '主文是三階效果，展開看一階。' : ''}國服文本，用詞可能與台版不同。</p>`;
 }
 
 function growth(h) {
@@ -51,7 +51,7 @@ function growth(h) {
   return `${sec('洞悉', tbl(ins, '洞悉 '), '一到三階')}
   <div class="card mat-sum"><h3>洞悉全部完成，總共需要</h3><div class="mats">${sumMats(ins).map(matCell).join('')}</div></div>
   ${res.length ? sec('共鳴', tbl(res, '共鳴 '), `共 ${res.length} 級`) + `<div class="card mat-sum"><h3>共鳴升到 ${res[res.length - 1].lv} 級，總共需要</h3><div class="mats">${sumMats(res).map(matCell).join('')}</div></div>` : ''}
-  <p class="muted small">材料資料來自 Kornblume。要一次算多位角色，請用<a href="#/materials">養成規劃</a>。</p>`;
+  <p class="muted small">多位角色一起算，用<a href="#/materials">養成規劃</a>。</p>`;
 }
 
 const STATS = [['hp', '生命'], ['atk', '攻擊'], ['def', '現實防禦'], ['mdef', '精神防禦'], ['technic', '暴擊技巧'], ['cri', '暴擊率', 1], ['cri_dmg', '暴擊創傷', 1], ['cri_def', '暴擊防禦', 1], ['recri', '抗暴率', 1], ['add_dmg', '創傷加成', 1], ['drop_dmg', '受創減免', 1]];
@@ -69,7 +69,7 @@ function voice(c, V) {
   const L = (V || {})[c.n] || [];
   if (!L.length) return empty('還沒有這位角色的語音文字');
   const grp = ['互動', '戰鬥', '其他'].filter(g => L.some(x => x.g === g));
-  return grp.map(g => sec(g + '語音', `<div class="voice">${L.filter(x => x.g === g).map(x => `<div class="vl"><span class="vt">${esc(x.t)}${x.u ? `<small>信賴 ${x.u}%</small>` : ''}</span><p>${esc(x.x).replace(/\n/g, '<br>')}</p></div>`).join('')}</div>`, L.filter(x => x.g === g).length + ' 句')).join('') + '<p class="muted small">語音文字取自遊戲資料（國服簡中，以 OpenCC 轉成繁體），台版的翻譯可能不同。</p>';
+  return grp.map(g => sec(g + '語音', `<div class="voice">${L.filter(x => x.g === g).map(x => `<div class="vl"><span class="vt">${esc(x.t)}${x.u ? `<small>信賴 ${x.u}%</small>` : ''}</span><p>${esc(x.x).replace(/\n/g, '<br>')}</p></div>`).join('')}</div>`, L.filter(x => x.g === g).length + ' 句')).join('') + '<p class="muted small">國服文本，台版翻譯可能不同。</p>';
 }
 function files(h) {
   if (!h) return empty('還沒有這位角色的檔案');
@@ -81,7 +81,7 @@ function files(h) {
 function wardrobe(D, c, h) {
   const ofs = D.outfits.filter(o => o.char === c.n);
   const sk = h ? h.skins.filter(s => s.img) : [];
-  return `${sk.length ? `<div class="skins">${sk.map(s => `<figure class="skin${s.bg ? ' has-bg' : ''}">${s.bg ? `<img class="sbg" src="${skinImg(s.id, 'bg')}" alt="" loading="lazy" decoding="async">` : ''}<img class="sfg" src="${skinImg(s.id)}" alt="${esc(c.n)}・${esc(s.name)}" loading="lazy" decoding="async"><figcaption><b>${esc(s.name)}</b><small>${esc(s.des)}</small></figcaption></figure>`).join('')}</div><p class="muted small">卡面與背景來自 GitHub 上的拆包素材庫（Reverse-1999-CN-Asset）。<a href="#/gallery?c=${enc(c.n)}">在美術館看大圖</a></p>` : ''}
+  return `${sk.length ? `<div class="skins">${sk.map(s => `<figure class="skin${s.bg ? ' has-bg' : ''}">${s.bg ? `<img class="sbg" src="${skinImg(s.id, 'bg')}" alt="" loading="lazy" decoding="async">` : ''}<img class="sfg" src="${skinImg(s.id)}" alt="${esc(c.n)}・${esc(s.name)}" loading="lazy" decoding="async"><figcaption><b>${esc(s.name)}</b><small>${esc(s.des)}</small></figcaption></figure>`).join('')}</div><p class="muted small"><a href="#/gallery?c=${enc(c.n)}">在美術館看大圖</a></p>` : ''}
   ${ofs.length ? sec('台版上架紀錄', outfitTable(D, ofs)) : ''}
   ${!sk.length && !ofs.length ? empty('還沒有這位角色的衣著資料') : ''}`;
 }

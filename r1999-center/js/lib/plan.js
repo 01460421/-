@@ -2,7 +2,7 @@
 import { DAY, dayStart, daysBetween } from './time.js';
 import { MODEL, upCdf, quantile } from './gacha.js';
 
-/** 收入的預設值（每日、每週、每版本），使用者可以改；數字的依據寫在 about。 */
+/** 收入的預設值（每日、每週、每版本），使用者可以改。 */
 export const INCOME = {
   daily: 90,             // 每日任務 90 純雨滴
   weekly: 100 + 490,     // 每週任務 100；人工夢遊（每月 1、16 日重置，700）與深眠域（每月，700）折算每週約 490

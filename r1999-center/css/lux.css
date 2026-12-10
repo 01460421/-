@@ -798,3 +798,56 @@ h1, h2, h3, h4 { font-family: var(--font-h); }
 }
 /* 動態：閃爍只留區段標題前的菱形，其餘靜止 */
 .stat::after, .page-h > div:first-child::before { animation: none !important; }
+
+/* 頁首的題句：一句引子在上，用法說明在下 */
+.page-h p .lede { display: block; font: 500 19px/1.75 var(--font-h); letter-spacing: .08em; color: var(--gold-1); margin-bottom: 8px; max-width: 30em; text-wrap: pretty; }
+.page-h p { font-size: 14.5px; line-height: 1.8; opacity: .96; }
+@media (max-width: 900px) {
+  .page-h p { -webkit-line-clamp: 6; } .page-h p .lede { font-size: 16px; line-height: 1.65; margin-bottom: 6px; }
+}
+
+/* ======================================================================
+   留聲機串流播放器（0.9.0）
+   ====================================================================== */
+.disc.big { animation-play-state: paused; }
+.phono.playing .disc.big { animation-play-state: running; }
+.phono .arm { transition: transform .9s cubic-bezier(.3, .7, .2, 1); transform: rotate(-6deg); }
+.phono.playing .arm { transform: rotate(18deg); }
+.tracks li.on .disc { animation: none; }
+.tracks li.now .disc { animation: spin 4s linear infinite; }
+.tracks li.now b { color: var(--accent-ink); }
+.tracks li.now b::after { content: "播放中"; margin-left: 10px; padding: 1px 8px; border: 1px solid currentColor; border-radius: 99px; font: 500 11px var(--font, sans-serif); letter-spacing: .08em; vertical-align: 2px; }
+.listen.ext { margin-top: 12px; align-items: center; }
+.listen.ext .btn { min-height: 34px; padding: 4px 14px; font-size: 13px; }
+
+#phono-dock { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 288px; padding: 14px; border-radius: 14px; color: #f3ead6;
+  background: linear-gradient(160deg, #2b1f33, #17111d); border: 1px solid rgba(214, 178, 106, .45);
+  box-shadow: 0 0 0 4px rgba(20, 14, 24, .55), 0 18px 44px rgba(0, 0, 0, .45); }
+#phono-dock::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(214, 178, 106, .18); border-radius: 10px; pointer-events: none; }
+#phono-dock .pd-screen { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
+#phono-dock .pd-screen iframe, #phono-dock #pd-yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#phono-dock.folded .pd-screen { position: absolute; width: 200px; height: 113px; opacity: 0; pointer-events: none; }
+#phono-dock.folded [data-a="fold"] svg { transform: rotate(180deg); }
+#phono-dock .pd-meta { display: grid; gap: 1px; margin: 10px 2px 8px; min-width: 0; }
+#phono-dock.folded .pd-meta { margin-top: 0; }
+#phono-dock .pd-al { font: 500 11px var(--font, sans-serif); letter-spacing: .16em; color: #d6b26a; }
+#phono-dock .pd-n { font: 700 17px/1.35 var(--font-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#phono-dock .pd-ch { font: 400 11.5px var(--font, sans-serif); color: #b9ad98; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#phono-dock .pd-msg { margin: 2px 0 0; font: 400 12px var(--font, sans-serif); color: #e7c98a; min-height: 0; }
+#phono-dock .pd-msg:empty { display: none; }
+#phono-dock .pd-ctl { display: flex; align-items: center; gap: 4px; }
+#phono-dock .pd-ctl button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: #e9dcc0; cursor: pointer; }
+#phono-dock .pd-ctl button:hover { background: rgba(214, 178, 106, .16); }
+#phono-dock .pd-ctl .pd-main { width: 46px; height: 46px; margin: 0 4px; background: linear-gradient(160deg, #e6c888, #b98a3a); color: #20150a; }
+#phono-dock .pd-ctl .pd-main:hover { background: linear-gradient(160deg, #f1d9a0, #c79a48); }
+#phono-dock .pd-ctl [data-a="fold"] { margin-left: auto; }
+#phono-dock .pd-ctl button:focus-visible { outline: 2px solid #f6e2a8; outline-offset: 2px; }
+@media (max-width: 900px) {
+  #phono-dock { left: 8px; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom)); width: auto; padding: 10px; display: grid; grid-template-columns: 128px 1fr; grid-template-areas: "s m" "s c"; column-gap: 10px; }
+  #phono-dock .pd-screen { grid-area: s; align-self: center; }
+  #phono-dock .pd-meta { grid-area: m; margin: 0; } #phono-dock .pd-ctl { grid-area: c; }
+  #phono-dock.folded { grid-template-columns: 1fr; grid-template-areas: "m" "c"; }
+  #phono-dock .pd-ctl button { width: 38px; height: 38px; } #phono-dock .pd-ctl .pd-main { width: 42px; height: 42px; }
+  body.has-dock #view { padding-bottom: 150px; }
+}
+#phono-dock .pd-open { justify-self: start; font: 400 11.5px var(--font, sans-serif); color: #d6b26a; text-decoration: underline; text-underline-offset: 3px; background: none; }

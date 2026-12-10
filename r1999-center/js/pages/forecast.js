@@ -14,7 +14,7 @@ export default {
     const maxE = Math.max(14, ...scored.map(b => Math.abs(b.err)));
     const chart = lineChart({ w: 720, h: 180, xMin: 0, xMax: Math.max(1, pts.length - 1), yMin: -maxE, yMax: maxE, series: [{ pts, cls: 'ln' }], yTicks: [[-maxE, '-' + maxE + ' 天'], [0, '0'], [maxE, '+' + maxE + ' 天']], xTicks: scored.filter((b, i) => i % 4 === 0).map(b => [scored.indexOf(b), b.id]) });
     const starts = [last.date, ...fc.next.map(n => n.date)];
-    return `${head('版本預測', `台版幾乎都在星期四更新，一版多半五週或六週。每一期只用它之前的資料，從 ${RULES.length} 條規則裡挑當時最準的一條，猜下一版的開始日，再和實際日期比對。命中率就是這樣一期一期算出來的。`)}
+    return `${head('版本預測', `<span class="lede">暴雨有期，版本亦有期；舊曆翻得夠多，下一頁的日子便隱約可辨。</span>台版幾乎都在星期四更新，一版多半五週或六週。每一期只用它之前的資料，從 ${RULES.length} 條規則裡挑當時最準的一條，猜下一版的開始日，再和實際日期比對。命中率就是這樣一期一期算出來的。`)}
 <div class="card"><div class="kpi">
   <div><b>${pct(fc.hit0)}</b><span>猜中確切日期</span></div>
   <div><b>${pct(fc.hit7)}</b><span>誤差在一週以內</span></div>
@@ -25,7 +25,7 @@ ${sec('接下來的版本', `<div class="tbl"><table><thead><tr><th>版本</th><
 <tr><td><b>${esc(last.id)}「${esc(last.name)}」</b></td><td class="num">${ymd(last.date)}</td><td><span class="tag ${last.guess ? '' : 'live'}">${last.guess ? '官方活動一覽已公布' : '官方已公布'}</span></td><td class="small">前半 ${md(last.date)} 起，後半約 ${md(addDays(last.date, ph.mid))} 起</td><td class="num">${Math.ceil((dayStart(last.date) - now) / 864e5)} 天</td></tr>
 ${fc.next.map((n, i) => `<tr><td>第 ${n.n} 個未來版本<span class="tag pred">預測</span></td><td class="num"><b>${ymd(n.date)}</b>（四）</td><td class="small num">${md(n.lo)} – ${md(n.hi)}</td><td class="small">前半 ${md(n.date)} 起，後半約 ${md(addDays(n.date, ph.mid))} 起，到 ${md(starts[i + 2] || addDays(n.date, 42))}</td><td class="num">${Math.ceil((dayStart(n.date) - now) / 864e5)} 天</td></tr>`).join('')}
 </tbody></table></div>
-<p class="small muted">卡池檔期：過去每一版的卡池開始日，相對版本開始最常見的是第 ${ph.mid} 天，所以把每一版分成前後兩段。越遠的版本誤差越大（範圍按距離的平方根放寬）。官方公告出來以後，這裡會改用公告的日期。</p>`)}
+<p class="small muted">卡池多半在版本第 ${ph.mid} 天換檔，所以每版分前後兩段。越遠的版本誤差越大。官方公告後改用公告日期。</p>`)}
 ${sec('各規則的回測成績', `<div class="tbl"><table><thead><tr><th>規則</th><th class="num">平均誤差</th><th></th></tr></thead><tbody>${RULES.map(r => `<tr class="${r.id === fc.best ? 'cur' : ''}"><td>${esc(r.name)}</td><td class="num">${fc.score[r.id] == null ? '—' : fc.score[r.id].toFixed(1) + ' 天'}</td><td>${r.id === fc.best ? '<span class="tag live">採用</span>' : ''}</td></tr>`).join('')}</tbody></table></div>`, '聯動版本長度不規則，不計分')}
 ${sec('逐期回測', `<div class="card">${chart}<p class="small muted">每一期預測和實際的差距（正＝猜得太晚、負＝猜得太早）。</p></div>
 <div class="tbl" style="margin-top:12px"><table><thead><tr><th>版本</th><th>實際開始</th><th>當時的預測</th><th class="num">誤差</th><th>用的規則</th></tr></thead><tbody>${fc.backtest.slice().reverse().map(b => `<tr><td>${esc(b.id)}${b.scored ? '' : ' <span class="tag">不計分</span>'}</td><td class="num">${ymd(b.actual)}</td><td class="num">${ymd(b.guess)}</td><td class="num ${b.err === 0 ? 'pill-ok' : Math.abs(b.err) <= 7 ? 'pill-mid' : 'pill-bad'}">${b.err > 0 ? '+' : ''}${b.err} 天</td><td class="small">${esc(rname(b.rule))}</td></tr>`).join('')}</tbody></table></div>`)}

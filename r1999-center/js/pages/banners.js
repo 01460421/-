@@ -11,7 +11,7 @@ export default {
       .sort((x, y) => ((D.span(y) || {}).s || 0) - ((D.span(x) || {}).s || 0));
     const byVer = [];
     L.forEach(e => { const last = byVer[byVer.length - 1]; if (last && last.v === e.ver) last.L.push(e); else byVer.push({ v: e.ver, L: [e] }); });
-    return `${head('卡池列表', '每一版「版本活動一覽」列出的徵集：時間、主打六星與同池五星、自選範圍。點角色看他上過的所有卡池；☆ 可以收藏。')}
+    return `${head('卡池列表', '<span class="lede">徵集，是與機率對坐的一局：有人一擲而中，有人候到保底，方才等到那個名字。</span>每一版「版本活動一覽」列出的徵集：時間、主打六星與同池五星、自選範圍。點角色看他上過的所有卡池；☆ 可以收藏。')}
 <div class="filters" role="group" aria-label="卡池類型">${filterChip('g', '', '全部', g, all.length)}${Object.keys(BGROUP).map(k => filterChip('g', k, k, g, all.filter(e => BGROUP[k](e.btype || '')).length)).join('')}</div>
 <div class="filters" role="group" aria-label="狀態">${filterChip('st', '', '全部狀態', st)}${filterChip('st', 'live', '進行中', st)}${filterChip('st', 'soon', '即將開放', st)}</div>
 <div class="filters" role="group" aria-label="主打靈感">${filterChip('a', '', '全部靈感', a)}${AFF.map(x => filterChip('a', x, aff(x) + ' ' + x, a)).join('')}

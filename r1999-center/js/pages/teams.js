@@ -15,11 +15,11 @@ export default {
     const { R, w } = workspace(ctx), p = w.p;
     const bosses = bossList(X.story);
     const ownedN = Object.keys(p.ch).length;
-    return `${head('編隊室', '每隊三位上場、一位替補，各配一個心相。排好以後會列出靈感克制、傷害類型、技能定位和估算數值，也會告訴你哪些主線首領好打、哪些最好避開。')}
+    return `${head('編隊室', '<span class="lede">三人上場，一人候補；靈感相生相剋，陣容便是一局尚未落子的棋。</span>每隊三位上場、一位替補，各配一個心相。排好以後會列出靈感克制、傷害類型、技能定位和估算數值，也會告訴你哪些主線首領好打、哪些最好避開。')}
 ${previewBar(w, R)}
 <div class="bx-top">${toolsBar()}${p.teams.length < B.TEAM_MAX ? '<button class="btn" type="button" id="tm-add">新增隊伍</button>' : ''}<span class="muted small">${ownedN ? `手提箱裡有 ${ownedN} 位角色可以選。` : '手提箱還是空的，選角色時會列出全部角色；先到<a href="#/box">我的手提箱</a>登記會更方便。'}</span></div>
 <div class="tm-list">${p.teams.map((t, ti) => teamCard(G, p, t, ti, bosses)).join('')}</div>
-<p class="muted small">靈感克制：獸克木、木克星、星克岩、岩克獸，靈與智互相克制。「克 n」是上場角色裡克制該靈感的人數，「被 n」是會被該靈感克制的人數。數值是依洞悉與等級估算的基礎數值，不含共鳴、心相與塑造。技能定位由技能說明的關鍵字自動判斷。</p>
+<p class="muted small">獸克木、木克星、星克岩、岩克獸，靈智互克。「克 n」「被 n」是上場角色裡克制、被克制的人數。數值不含共鳴、心相與塑造。</p>
 ${dialogs()}`;
   },
   mount(ctx, el) {

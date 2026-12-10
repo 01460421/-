@@ -15,13 +15,13 @@ export default {
     const tot = sumMats(need);
     const maxR = n => { const r = G.heroes[n].reson; return r.length ? r[r.length - 1].lv : 0; };
     const sel = (k, i, v, max, lbl) => `<label><span>${lbl}</span><select class="field" data-m="${i}:${k}">${Array.from({ length: max + 1 }, (_, n) => `<option${n === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
-    return `${head('養成規劃', '加入想養的角色，填洞悉和共鳴現在幾級、想養到幾級，就會算出總共要多少材料。規劃只存在這台裝置。')}
+    return `${head('養成規劃', '<span class="lede">洞悉如登階，共鳴如調弦；先問還缺什麼，路便不遠。</span>加入想養的角色，填洞悉和共鳴現在幾級、想養到幾級，就會算出總共要多少材料。規劃只存在這台裝置。')}
 <div class="filters"><select class="field" id="m-add" aria-label="加入角色"><option value="">＋ 加入角色…</option>${names.filter(n => !rows.some(x => x.n === n)).map(n => `<option>${esc(n)}</option>`).join('')}</select>${rows.length ? '<button class="btn" type="button" id="m-clear">清空</button>' : ''}</div>
 ${rows.length ? `<div class="plan-rows">${rows.map((x, i) => `<div class="card prow"><a class="prow-av" href="#/c/${enc(x.n)}?tab=grow">${artUrl(x.n, 'icon') ? `<img src="${artUrl(x.n, 'icon')}" alt="" loading="lazy">` : ''}<b>${esc(x.n)}</b></a>
   <div class="prow-f">${sel('i0', i, x.i0, 3, '洞悉 目前')}${sel('i1', i, x.i1, 3, '目標')}${maxR(x.n) ? sel('r0', i, x.r0, maxR(x.n), '共鳴 目前') + sel('r1', i, x.r1, maxR(x.n), '目標') : ''}</div>
   <button class="btn ghost" type="button" data-rm="${i}" aria-label="移除 ${esc(x.n)}">×</button></div>`).join('')}</div>
-${sec('總共需要', tot.length ? `<div class="mats big">${tot.map(matCell).join('')}</div>` : '<p class="muted">目前的設定不需要材料。</p>', `${rows.length} 位角色`)}` : empty('還沒有加入角色', '從上面的選單加入角色，預設目標是洞悉三、共鳴 10。')}
-<p class="muted small">材料表來自 Kornblume（GitHub），共鳴 1 級不需要材料。數字不含升級（等級）所需的經驗與利齒子兒。</p>`;
+${sec('總共需要', tot.length ? `<div class="mats big">${tot.map(matCell).join('')}</div>` : '<p class="muted">目前的設定不需要材料。</p>', `${rows.length} 位角色`)}` : empty('還沒有加入角色', '從上面加入角色。')}
+<p class="muted small">不含升級的經驗與利齒子兒。</p>`;
   },
   mount({ G, store }, el) {
     const P = get(store), save = () => { store.set('mats', P); window.dispatchEvent(new HashChangeEvent('hashchange')); };

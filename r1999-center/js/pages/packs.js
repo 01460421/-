@@ -15,13 +15,13 @@ export default {
     const v = q.get('v') || '', pr = q.get('p') || '', s = (q.get('q') || '').trim(), live = q.get('live') || '';
     const vers = uniq(D.packs.map(p => p.ver));
     const L = D.packs.filter(p => (!v || p.ver === v) && (PRICE[pr] || PRICE[''])(usdOf(p)) && (!s || (p.name + (p.items || '')).includes(s)) && (!live || status(p.span ? spanOf({ spans: [p.span] }, D.VER[p.ver]) : null, now) === 'live')).slice().reverse();
-    return `${head('禮包圖鑑', '各版「櫃員機新品上架」公告列出的禮包：售價、限購次數、內容與上架時間。早期版本的公告沒有逐項列出禮包。')}
+    return `${head('禮包圖鑑', '<span class="lede">櫃員機吞吐之間，樣樣有價；值與不值，先把帳列清楚。</span>各版「櫃員機新品上架」公告列出的禮包：售價、限購次數、內容與上架時間。早期版本的公告沒有逐項列出禮包。')}
 <div class="filters">
   <select class="field" data-q="v" aria-label="版本"><option value="">全部版本</option>${vers.slice().reverse().map(x => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(x)}「${esc(D.VER[x].name)}」</option>`).join('')}</select>
   ${filterChip('live', '', '全部', live)}${filterChip('live', '1', '販售中', live)}
 </div>
 <div class="filters">${filterChip('p', '', '全部價位', pr)}${filterChip('p', 'a', 'US$4.99 以下', pr)}${filterChip('p', 'b', 'US$5–19.99', pr)}${filterChip('p', 'c', 'US$20 以上', pr)}
-  <input class="field" type="search" data-q="q" value="${esc(s)}" placeholder="搜尋禮包或內容（例如：獨一律）" aria-label="搜尋禮包"><span class="count">${L.length} 個</span></div>
+  <input class="field" type="search" data-q="q" value="${esc(s)}" placeholder="搜尋禮包或內容" aria-label="搜尋禮包"><span class="count">${L.length} 個</span></div>
 ${packTable(D, L, now)}`;
   },
 };

@@ -5,7 +5,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.8.1';
+export const VERSION = '0.9.0';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -39,7 +39,6 @@ export const PAGES = {
   whatsnew: ['功能介紹', '本站所有功能一覽：依分類瀏覽或搜尋，點了直接前往', '', 'whatsnew'],
   updates:  ['更新紀錄', '網站每一次的功能新增與修正', '', 'updates'],
   status:   ['系統狀態', '資料的更新時間、官網連線與即時公告服務是否正常', '', 'status'],
-  about:    ['關於與資料來源', '資料從哪裡來、時間怎麼算、機率模型的依據、已知限制與權利聲明', '', 'about'],
   // 子頁（不在側欄）
   share: ['分享的手提箱', '', '', 'share'],
   e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'], p: ['心相詳情', '', '', 'psychube'], i: ['道具詳情', '', '', 'item'],
@@ -54,7 +53,7 @@ export const NAV = [
   ['預測與規劃', ['forecast', 'plan', 'pity', 'gachasim', 'materials']],
   ['圖鑑', ['chars', 'psychubes', 'story', 'enemies', 'gallery', 'music', 'items', 'terms', 'outfits', 'packs', 'versions']],
   ['我的', ['favs', 'settings']],
-  ['關於本站', ['whatsnew', 'updates', 'status', 'about']],
+  ['關於本站', ['whatsnew', 'updates', 'status']],
 ];
 const PARENT = { share: 'box', e: 'events', c: 'chars', v: 'versions', p: 'psychubes', i: 'items' };
 const BNAV = [['home', '首頁'], ['calendar', '日曆'], ['banners', '卡池'], ['plan', '規劃']];

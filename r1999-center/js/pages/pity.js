@@ -16,7 +16,7 @@ export default {
     const dist = sixDist(), maxD = Math.max(...dist);
     const distChart = lineChart({ w: 720, h: 150, xMin: 1, xMax: 70, yMin: 0, yMax: maxD, series: [{ pts: dist.slice(1).map((p, i) => [i + 1, p]), cls: 'ar', area: true }], xTicks: [1, 10, 20, 30, 40, 50, 60, 70].map(x => [x, x]), yTicks: [[0, '0'], [maxD, pct(maxD, 0)]] });
     const num = (key, val, lab, min, mx) => `<label>${lab}<input class="field" type="number" inputmode="numeric" data-q="${key}" value="${val}" min="${min}" max="${mx}"></label>`;
-    return `${head('保底計算', '照官方的機率和保底規則，直接算出每一抽抽到 UP 的機率，不是跑模擬。填你現在墊了幾抽、上一個六星有沒有歪。')}
+    return `${head('保底計算', '<span class="lede">機率不說話，卻從不失約；把抽數畫成一條曲線，僥倖與安穩各佔幾分，心裡便有了數。</span>照官方的機率和保底規則，直接算出每一抽抽到 UP 的機率，不是跑模擬。填你現在墊了幾抽、上一個六星有沒有歪。')}
 <div class="card"><div class="form">
   ${num('pity', pity, '目前已墊抽數（距上一個六星）', 0, 69)}
   ${num('k', k, '想抽到幾個 UP', 1, 6)}
@@ -38,7 +38,7 @@ ${sec('規則', `<div class="card"><ul style="margin:0;padding-left:18px">
 <li>單 UP 限定池：出六星時 50% 是 UP，歪了的話下一個六星必定是 UP，所以最多 ${2 * MODEL.hard} 抽。雙 UP 與自選池：70% 是 UP 之一。</li>
 <li>同類型的限時卡池共用墊抽數；常駐池、聯動池與特殊卡池各算各的，有些會在卡池結束時清空。實際以遊戲內的機率公示為準。</li>
 <li>週年、度朔、巡遊等「限定徵集」每抽給一個兌換道具，200 個可以在限定商店換 UP 角色；卡池結束時沒用完的會失效。</li>
-</ul><p class="small muted">來源與不同說法的整理見<a href="#/about">關於與資料來源</a>。</p></div>`)}
-${sec('單次出六星需要的抽數分布', `<div class="card">${distChart}<p class="small muted">前 60 抽每抽都是 1.5%，所以分布很平；第 61 抽起機率快速上升，第 70 抽保底必出六星。</p></div>`)}`;
+</ul></div>`)}
+${sec('單次出六星需要的抽數分布', `<div class="card">${distChart}<p class="small muted">前 60 抽每抽 1.5%，第 61 抽起逐抽提高，第 70 抽必出。</p></div>`)}`;
   },
 };

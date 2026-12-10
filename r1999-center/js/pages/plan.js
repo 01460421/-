@@ -39,7 +39,7 @@ export default {
     const num = (k, v, lab, step = 1) => `<label>${lab}<input class="field" type="number" inputmode="numeric" min="0" step="${step}" data-p="${k}" value="${v}"></label>`;
     const wanted = res.rows.filter(r => r.wish);
     const shareQ = encodePlan({ rain: P.rain, tickets: P.tickets, pity: P.pity, g: P.g, card: P.card, w: Object.entries(P.wish).filter(([, v]) => v).map(([k, v]) => k + '~' + v) });
-    return `${head('存雨滴規劃', '填你現在的雨滴、獨一律與墊抽，再勾想抽的卡池。收入照預設值（可以改）推算到每個卡池結束前，算出那時能抽幾抽、抽到 UP 的機率，以及抽完還剩多少。')}
+    return `${head('存雨滴規劃', '<span class="lede">雨滴要一滴一滴地存；等的是某個名字出現時，囊中不致羞澀。</span>填你現在的雨滴、獨一律與墊抽，再勾想抽的卡池。收入照預設值（可以改）推算到每個卡池結束前，算出那時能抽幾抽、抽到 UP 的機率，以及抽完還剩多少。')}
 <div class="card"><div class="form">
   ${num('rain', P.rain, '純雨滴＋粹雨滴', 10)}${num('tickets', P.tickets, '獨一律（張）')}${num('pity', P.pity, '目前墊抽（限時池）')}
   <label>上一個六星<select class="field" data-p="g"><option value="0"${P.g ? '' : ' selected'}>沒歪</option><option value="1"${P.g ? ' selected' : ''}>歪了（大保底中）</option></select></label>
@@ -47,12 +47,12 @@ export default {
 </div>
 <details><summary>收入設定（每個版本約 ${perVer} 抽）</summary><div class="form" style="margin-top:10px">
   ${num('inc.daily', P.inc.daily, '每日任務（雨滴／天）')}${num('inc.weekly', P.inc.weekly, '每週（任務、人工夢遊、深眠域）')}${num('inc.perVersion', P.inc.perVersion, '每版本（活動、主線、簽到、補償）', 10)}${num('inc.monthCard', P.inc.monthCard, '月卡（雨滴／天）')}${num('inc.ticketsPerVersion', P.inc.ticketsPerVersion, '每版本的獨一律（張）')}
-</div><p class="small muted">預設值是社群對近期版本的統計，每版差很多（週年版多、普通版少）；依據見<a href="#/about">關於</a>。</p><button class="btn ghost" type="button" data-plan="resetinc">恢復預設收入</button></details>
+</div><p class="small muted">預設值是近期版本的平均，週年版多、一般版少。</p><button class="btn ghost" type="button" data-plan="resetinc">恢復預設收入</button></details>
 <div class="filters" style="margin:12px 0 0"><span class="small">現在能抽 <b class="num">${pullsOf(P.rain, P.tickets)}</b> 抽</span><span class="count"><button class="btn ghost" type="button" data-plan="share">複製分享連結</button> <button class="btn ghost" type="button" data-plan="reset">清空</button></span></div></div>
 ${wanted.length ? `<div class="card" style="margin-top:12px"><div class="kpi">${wanted.map(r => `<div><b class="${r.prob == null ? '' : r.prob >= 0.9 ? 'pill-ok' : r.prob >= 0.5 ? 'pill-mid' : 'pill-bad'}">${r.prob == null ? r.spend + ' 抽' : pct(r.prob)}</b><span>${esc(r.name)}${r.prob == null ? '' : ' 抽到 UP'}</span></div>`).join('')}</div></div>` : ''}
 ${sec('能抽的抽數', `<div class="card">${chart}<p class="small muted">每個卡池結束前一小時的可用抽數；抽了的池會往下掉（照抽到 UP 的中位數扣）。紅線＝不到五成的池。</p></div>`)}
 ${sec('每一個未來卡池', `<div class="tbl"><table><thead><tr><th>卡池</th><th>時間</th><th>想抽</th><th class="num">那時能抽</th><th class="num">抽到 UP</th><th class="num">需要（五成／九成）</th><th class="num">抽完剩</th></tr></thead><tbody>${res.rows.map(r => `<tr class="${r.wish ? 'cur' : ''}"><td><b>${r.real ? `<a href="#/e/${enc(r.id)}">${esc(r.name)}</a>` : esc(r.name)}</b>${r.real ? '' : ' <span class="tag pred">預測</span>'}${r.ltd ? ' <span class="tag ltd">限定</span>' : ''}<div class="small muted">${esc(r.sub || '')}</div></td><td class="small nowrap">${md(new Date(r.s + 8 * 3600e3).toISOString().slice(0, 10))} – ${r.e ? md(new Date(r.e + 8 * 3600e3).toISOString().slice(0, 10)) : ''}</td><td><select class="field" data-w="${esc(r.id)}" aria-label="想抽多少">${WISH.map(([v, l]) => `<option value="${v}"${wishOf(r.id) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td><td class="num">${r.avail}</td><td class="num">${r.prob == null ? '—' : `<span class="${r.prob >= 0.9 ? 'pill-ok' : r.prob >= 0.5 ? 'pill-mid' : 'pill-bad'}">${pct(r.prob)}</span>`}</td><td class="num">${r.need ? r.need.p50 + '／' + r.need.p90 : '—'}</td><td class="num">${r.wish ? r.left : '—'}</td></tr>`).join('')}</tbody></table></div>
-<p class="small muted">「抽到 UP」用目前的墊抽與大保底狀態，抽完以後下一池保守地當作重新開始。限定徵集（週年、度朔、巡遊）算進 200 抽兌換。預測檔期的角色未公布，先留一格。</p>`)}`;
+<p class="small muted">機率從你目前的墊抽與大保底算起，之後每池從零算。限定徵集計入 200 抽兌換。預測檔期的角色未公布，先留空。</p>`)}`;
   },
   mount(ctx, el) {
     const { store } = ctx;

@@ -309,6 +309,13 @@ def main():
         tracks.append({'id': b['id'], 'n': T(b['audioName']), 'en': b.get('audioNameEn', ''), 'a': albums.get(b['audioType'], ''), 'ai': b['audioType'],
                        'intro': T(b.get('audioIntroduce', '')), 'who': who if say else '', 'say': say or who, 'len': round(b.get('audioLength') or 0),
                        'img': cover if has(cover) else None})
+    # 串流來源：tools/music_yt.json 是曲目編號對 YouTube 影片的對照表（另外查好的），重建資料時併回去。
+    ytp = os.path.join(ROOT, 'tools/music_yt.json')
+    if os.path.exists(ytp):
+        ym = json.load(open(ytp, encoding='utf-8'))
+        for t in tracks:
+            y = ym.get(str(t['id']))
+            if y: t['yt'], t['ch'] = y['yt'], y['ch']
     json.dump({'albums': [[k, v] for k, v in albums.items() if any(t['ai'] == k for t in tracks)], 'tracks': tracks},
               open(os.path.join(ROOT, 'data/music.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f'唱片 {len(tracks)} 首（有封面 {sum(1 for t in tracks if t["img"])}）')

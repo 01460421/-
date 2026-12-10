@@ -9,7 +9,7 @@ export default {
   render({ D, q }) {
     const s = (q.get('q') || '').trim();
     const L = D.outfits.filter(o => !s || (o.name + o.char + (o.series || '')).includes(s)).slice().reverse();
-    return `${head('衣著圖鑑', '各版「衣著上新」與「衣著風尚」公告列出的衣著。售價是公告寫的美元價；有些公告只寫系列沒寫價格。')}
+    return `${head('衣著圖鑑', '<span class="lede">櫥窗裡的新衣按季上架，明碼標價；看與不看，買與不買，都由你。</span>各版「衣著上新」與「衣著風尚」公告列出的衣著。售價是公告寫的美元價；有些公告只寫系列沒寫價格。')}
 <div class="filters"><input class="field" type="search" data-q="q" value="${esc(s)}" placeholder="搜尋衣著、角色或系列" aria-label="搜尋衣著"><span class="count">${L.length} 件</span></div>
 ${outfitTable(D, L)}`;
   },

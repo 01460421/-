@@ -48,7 +48,7 @@ export default {
     const choices = D.banners.filter(e => upCount(e)).slice().reverse().slice(0, 80);
     const luck = S.n6 ? (S.total / S.n6) : null, sp = b && D.span(b), st = b ? status(sp, now) : '';
     const owned = Object.entries(S.owned).sort((x, y) => ((G.heroes[y[0]] || {}).r || 0) - ((G.heroes[x[0]] || {}).r || 0) || y[1] - x[1]);
-    return `<header class="page-h"><div><h1>抽卡模擬</h1><p>仿遊戲的徵集畫面，機率、保底、UP 與大保底都照官方模型。結果只存在這台裝置。</p></div></header>
+    return `<header class="page-h"><div><h1>抽卡模擬</h1><p><span class="lede">雨往上落，光圈亮起；這裡的每一抽都不花雨滴，只花一點好奇。</span>仿遊戲的徵集畫面，機率、保底、UP 與大保底都照官方模型。結果只存在這台裝置。</p></div></header>
 <section class="gs-stage${b && b.img ? ' has-img' : ''}">
   ${b && b.img ? `<img class="gs-bg" src="${esc(b.img)}" alt="" decoding="async">` : ''}
   <div class="gs-top"><span class="gs-type">${b ? esc(b.btype || '徵集') : ''}</span><span class="gs-time">${b && sp ? esc(fmtSpan(sp.raw, true)) : ''}${st === 'live' ? '<b>進行中</b>' : ''}</span></div>
