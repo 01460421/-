@@ -39,7 +39,7 @@ export function evRow(D, e, now, sp) {
   return `<a class="row${e.img ? ' has-th' : ''}" href="#/e/${enc(e.id)}"><span class="d">${r ? md(r.s.d) + (r.e ? ' – ' + md(r.e.d) : '') : ''}</span>${e.img ? pic(e.img, '', 'th') : ''}<span class="t"><b>${evTitle(e)}</b><span class="ex">${esc(e.desc || (e.rewards || []).slice(0, 4).join('、'))}</span></span><span class="r">${kindTag(e.kind)}${sp ? leftTag(sp, now) : ''}</span></a>`;
 }
 export function postRow(D, p, extra = '') {
-  return `<div class="row"><span class="d">${esc(p.date)}</span><span class="t"><a href="${esc(D.src(p.slug))}" target="_blank" rel="noopener"><b>${esc(p.title)}</b></a>${extra}<span class="ex">${esc(p.ex || '')}</span></span><span class="r">${p.isNew ? '<span class="tag new">新</span>' : catTag(p.cat)}</span></div>`;
+  return `<div class="row"><span class="d">${esc(p.date)}</span><span class="t"><a href="${esc(D.src(p.slug))}" target="_blank" rel="noopener"><b>${esc(p.title)}</b></a>${extra}<span class="ex">${esc((p.ex || '').replace(/\[圖\]\S*/g, '').trim())}</span></span><span class="r">${p.isNew ? '<span class="tag new">新</span>' : catTag(p.cat)}</span></div>`;
 }
 export function bannerCard(D, e, now, store) {
   const sp = D.span(e), st = status(sp, now), cs = e.chars || [], top = Math.max(0, ...cs.map(c => c.r));

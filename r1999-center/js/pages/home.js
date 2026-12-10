@@ -1,7 +1,10 @@
 import { ico } from '../lib/icons.js';
 import { curVer } from '../lib/data.js';
 import { status, DAY, ymd } from '../lib/time.js';
-import { esc, enc, bannerCard, evRow, postRow, sec, empty } from '../lib/ui.js';
+import { esc, enc, bannerCard, evRow, postRow, sec, empty, artUrl } from '../lib/ui.js';
+
+const p2 = n => String(n).padStart(2, '0');
+const cdHtml = ms => { ms = Math.max(0, ms); const d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return [[d, '天'], [p2(h), '時'], [p2(m), '分'], [p2(s), '秒']].map(([v, u]) => `<span><b>${v}</b><small>${u}</small></span>`).join('<i></i>'); };
 
 export default {
   render({ D, now, store }) {
@@ -16,25 +19,34 @@ export default {
     const favC = store.favs('c').map(n => D.CHR[n]).filter(Boolean);
     const left = ns ? ns - now : 0;
     const art = (liveB.find(x => x.e.img) || all.filter(x => x.e.img && x.e.ver === cur.id).sort((a, b) => a.sp.s - b.sp.s)[0] || {}).e;
+    const leadB = liveB.find(x => (x.e.chars || []).some(c => artUrl(c.n, 'i2'))) || soonB.find(x => (x.e.chars || []).some(c => artUrl(c.n, 'i2')));
+    const lead = leadB ? leadB.e.chars.filter(c => artUrl(c.n, 'i2')).sort((a, b) => b.r - a.r)[0].n : '';
+    const tick = [...liveB, ...ending].slice(0, 14);
     return `
-<section class="hero${art ? ' has-art' : ''}">
-  ${art ? `<a class="hero-art" href="#/e/${enc(art.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(art.img)}" alt="" decoding="async" referrerpolicy="no-referrer"></a>` : ''}
-  <div>
-    <div class="k">現在的版本</div>
-    <h1>${esc(cur.id)}「${esc(cur.name)}」</h1>
-    <p>${ymd(cur.date)} 開始・今天是第 ${day} 天${total ? `，這一版共 ${total} 天` : ''}</p>
+<section class="cover${art ? ' has-art' : ''}">
+  ${art ? `<div class="cv-bg" aria-hidden="true"><img src="${esc(art.img)}" alt="" decoding="async" referrerpolicy="no-referrer"></div>` : ''}
+  <div class="cv-sun" aria-hidden="true"></div>
+  <div class="cv-rain" aria-hidden="true"></div>
+  ${lead && artUrl(lead, 'i2') ? `<a class="cv-fig" href="#/c/${enc(lead)}" aria-label="${esc(lead)}"><img src="${artUrl(lead, 'i2')}" alt="${esc(lead)}的立繪" decoding="async" fetchpriority="high"><span class="cv-plate"><em>Now Summoning</em><b>${esc(lead)}</b></span></a>` : ''}
+  <div class="cv-main">
+    <div class="cv-k"><span>Reverse : 1999</span><i></i><span>台版・現在的版本</span></div>
+    <div class="cv-no" aria-hidden="true">${esc(cur.id)}</div>
+    <h1><span class="sr">${esc(cur.id)}</span>${esc(cur.name)}</h1>
+    <div class="cv-fl" aria-hidden="true"></div>
+    <p class="cv-p">${ymd(cur.date)} 開始，今天是第 <b>${day}</b> 天${total ? `，這一版共 <b>${total}</b> 天` : ''}。</p>
     ${total ? `<div class="bar"><i style="width:${Math.min(100, (now - cs) / (ns - cs) * 100).toFixed(1)}%"></i></div>` : ''}
-    <p style="margin-top:10px"><a href="#/v/${enc(cur.id)}">這一版的全部內容 ›</a>　<a href="#/calendar">活動日曆 ›</a></p>
+    <div class="cv-act"><a class="btn" href="#/v/${enc(cur.id)}">這一版的全部內容</a><a class="btn ghost" href="#/calendar">活動日曆</a></div>
   </div>
-  ${next ? `<div class="next">
-    <div class="k">下一個版本</div>
-    <h2>${esc(next.id)}「${esc(next.name)}」</h2>
-    <p>${ymd(next.date)} 版本更新後${next.guess ? '・維護公告還沒貼出，時間暫估 10:00' : ''}</p>
-    <div class="big" style="margin-top:10px">${Math.floor(left / DAY)}<small> 天 ${Math.floor(left % DAY / 3600e3)} 小時</small></div>
-    <p style="margin-top:8px"><a href="#/v/${enc(next.id)}">${esc(next.id)} 的活動一覽 ›</a>　<a href="#/forecast">之後的版本預測 ›</a></p>
-  </div>` : `<div class="next"><div class="k">下一個版本</div><p>官方還沒公布。</p><p><a href="#/forecast">看版本預測 ›</a></p></div>`}
+  <aside class="cv-next">
+    <div class="cv-k"><span>Next</span><i></i><span>下一個版本</span></div>
+    ${next ? `<h2><em>${esc(next.id)}</em>${esc(next.name)}</h2>
+    <p>${ymd(next.date)} 版本更新後${next.guess ? '。維護公告還沒貼出，時間暫估 10:00' : ''}</p>
+    <div class="cv-cd" id="cv-cd" data-t="${ns}" role="timer" aria-label="距離下一個版本">${cdHtml(left)}</div>
+    <p class="cv-ln"><a href="#/v/${enc(next.id)}">${esc(next.id)} 的活動一覽 ›</a><a href="#/forecast">之後的版本預測 ›</a></p>` : `<p>官方還沒公布。</p><p class="cv-ln"><a href="#/forecast">看版本預測 ›</a></p>`}
+  </aside>
+  ${tick.length ? `<div class="cv-strip" aria-label="正在進行"><div class="cv-run">${[0, 1].map(k => `<span${k ? ' aria-hidden="true"' : ''}>${tick.map(x => `<a href="#/e/${enc(x.e.id)}"${k ? ' tabindex="-1"' : ''}><i></i>${esc(x.e.name)}<small>${x.sp.e ? '剩 ' + Math.max(0, Math.ceil((x.sp.e - now) / DAY)) + ' 天' : '常駐'}</small></a>`).join('')}</span>`).join('')}</div></div>` : ''}
 </section>
-<div class="grid g4" style="margin-top:14px">
+<div class="grid g4 medals">
   <a class="stat" href="#/news"><b>${D.posts.length}</b><span>則官方公告</span></a>
   <a class="stat" href="#/banners"><b>${D.banners.length}</b><span>個卡池</span></a>
   <a class="stat" href="#/chars"><b>${D.chars.length}</b><span>位角色</span></a>
@@ -53,6 +65,8 @@ ${sec('工具', `<div class="grid g4">
   <a class="stat" href="#/forecast"><b>${ico('forecast')}</b><span>版本預測與回測</span></a></div>`)}`;
   },
   mount({ D, live }) {
+    const cd = document.getElementById('cv-cd');
+    if (cd) { const t = +cd.dataset.t, iv = setInterval(() => { if (!cd.isConnected) return clearInterval(iv); cd.innerHTML = cdHtml(t - Date.now()); }, 1000); }
     live().then(items => {
       const box = document.getElementById('home-news');
       const fresh = items.filter(i => !D.POST[i.slug]);

@@ -33,7 +33,7 @@ function serve() {
     p.on('console', m => { if (m.type() === 'error' && !/api\/|404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
     await p.route('**/api/**', r => r.request().method() === 'GET' ? r.continue() : r.abort());
     await p.goto(base + '#/');
-    await p.waitForSelector('#view .hero');
+    await p.waitForSelector('#view .cover');
     for (const r of routes) {
       await p.evaluate(h => { location.hash = h; }, '#/' + r);
       await p.waitForFunction(() => !document.querySelector('#view').textContent.includes('資料載入中'));

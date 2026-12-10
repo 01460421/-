@@ -5,7 +5,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.7.0';
+export const VERSION = '0.8.0';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -140,6 +140,7 @@ function paintNav(page) {
   $('#nav').innerHTML = NAV.map(([label, ids]) => `<div class="nav-g${closed.includes(label) ? ' closed' : ''}"><button type="button" data-navg="${esc(label)}" aria-expanded="${!closed.includes(label)}">${esc(label)}</button>${ids.map(id => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}>${ico(id)}${esc(PAGES[id][0])}${id === 'favs' && store.get('favs').length ? `<span class="nb">${store.get('favs').length}</span>` : ''}</a>`).join('')}</div>`).join('');
   $('#bnav').innerHTML = BNAV.map(([id, n]) => `<a href="#/${id === 'home' ? '' : id}"${id === cur ? ' aria-current="page"' : ''}>${ico(id)}${n}</a>`).join('') + `<button type="button" data-act="menu">${ico('menu')}更多</button>`;
   const grp = NAV.find(g => g[1].includes(cur));
+  document.documentElement.dataset.hue = ({ '即時資訊': 'rain', '司辰的手提箱': 'wine', '預測與規劃': 'amethyst', '圖鑑': 'emerald', '我的': 'bronze', '關於本站': 'bronze' })[grp && grp[0]] || 'gold';
   $('#crumb').innerHTML = (grp && grp[0] !== '主頁' ? esc(grp[0]) + ' › ' : '') + `<b>${esc((PAGES[page] || PAGES.home)[0])}</b>`;
 }
 
@@ -259,3 +260,10 @@ export { SKINS };
   await render();
   window.__center = { D, store, parse, searchIn: s => searchIn(IDX, s), VERSION };
 })();
+
+/* 卡片上的游標柔光：把游標位置寫成 --mx、--my，樣式在 lux.css。 */
+if (matchMedia('(hover: hover)').matches) document.addEventListener('pointermove', e => {
+  const c = e.target.closest && e.target.closest('.card, .bcard, .cc');
+  if (!c) return; const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });

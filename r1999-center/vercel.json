@@ -23,7 +23,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://image-download.vsplay.com https://windbow27.github.io https://raw.githubusercontent.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://image-download.vsplay.com https://windbow27.github.io https://raw.githubusercontent.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
         }
       ]
     },

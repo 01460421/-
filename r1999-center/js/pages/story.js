@@ -20,7 +20,7 @@ export default {
     ${s.e.length ? `<div class="foes">${s.e.map(enemyChip).join('')}</div>` : ''}
     ${s.dr.length ? `<div class="drops"><small>掉落</small>${s.dr.map(d => `<a href="#/i/${enc(d.id)}">${esc(d.n)}</a>`).join('')}</div>` : ''}
   </div></article>`;
-    return `${head('主線關卡', `${C.length} 章、${C.reduce((n, c) => n + c.s.length, 0)} 關。每一關的年份、介紹、活性消耗、出場敵人與掉落。`)}
+    return `${head('主線關卡', `共 ${C.length} 章、${C.reduce((n, c) => n + c.s.length, 0)} 關。每一關的年份、介紹、活性消耗、出場敵人與掉落。`)}
 <div class="chap-tabs" role="tablist">${C.map(c => `<button type="button" class="chap${c === cur && !kw ? ' on' : ''}" data-k="ch" data-v="${c.id}" data-sticky><b>${esc(c.no)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>
 <div class="filters"><input class="field" type="search" data-q="q" value="${esc(kw)}" placeholder="搜尋全部關卡：關名、敵人、掉落" aria-label="搜尋關卡"><span class="count">${list.length} 關</span></div>
 ${kw ? '' : `<header class="chap-h"><small>${esc(cur.no)}${cur.y ? ' · ' + esc(cur.y) : ''}</small><h2>${esc(cur.n)}</h2>${cur.en ? `<p class="en">${esc(cur.en)}</p>` : ''}${TW_LATER[cur.no] ? `<p class="note">${TW_LATER[cur.no]}。這一章的內容取自國服資料，台版開放前請自行斟酌是否要看。</p>` : ''}</header>`}
