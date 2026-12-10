@@ -56,7 +56,7 @@ export default {
   <div class="gs-ups">${ups.map(n => `<a href="#/c/${enc(n)}" class="gs-up6">${artUrl(n, 'i0') ? `<img src="${artUrl(n, 'i0')}" alt="" decoding="async">` : ''}<span>${esc(n)}<i>★★★★★★</i></span></a>`).join('')}${ups5.length ? `<div class="gs-up5">${ups5.map(n => `<span>${artUrl(n, 'icon/thumbnails') ? `<img src="${artUrl(n, 'icon/thumbnails')}" alt="" loading="lazy">` : ''}${esc(n)}</span>`).join('')}</div>` : ''}</div>
   <div class="gs-hud">
     <div class="gs-pity"><small>距離保底</small><b>${MODEL.hard - S.pity}</b><small>抽${S.guaranteed ? '・<em>下一個六星必定 UP</em>' : ''}</small></div>
-    ${spark ? `<div class="gs-pity"><small>兌換進度</small><b>${S.spark}</b><small>/ 200</small></div>` : ''}
+    ${spark ? `<div class="gs-pity"><small>兌換進度</small><b>${S.spark}</b><small>/ 200</small>${S.spark >= 200 && ups.length ? `<button class="btn" type="button" data-spark="1">兌換 ${esc(ups[0])}</button>` : ''}</div>` : ''}
     <div class="gs-pity"><small>已花費</small><b>${(S.total * MODEL.cost).toLocaleString()}</b><small>雨滴</small></div>
   </div>
   <div class="gs-btns">
@@ -87,6 +87,13 @@ ${S.hist.length ? sec('最近 100 抽', `<div class="gs-hist">${S.hist.slice().r
     sel.addEventListener('change', () => { store.set('sim', fresh()); setQ('b', sel.value); });
     const fast = el.querySelector('#sim-fast');
     fast.addEventListener('change', () => store.set('simFast', fast.checked));
+    el.querySelector('[data-spark]')?.addEventListener('click', () => {
+      const S = { ...fresh(), ...(store.get('sim') || {}) }, b = pickBanner(D, ctx.q.get('b'), now);
+      const up = b && (b.chars || []).find(c => c.r === 6); if (!up || S.spark < 200) return;
+      S.spark -= 200; S.up++; S.n6++; S.owned = { ...S.owned, [up.n]: (S.owned[up.n] || 0) + 1 };
+      S.log = S.log.concat({ n: up.n, up: true, at: 0, total: S.total, spark: true });
+      store.set('sim', S); setQ('_', '');
+    });
     el.querySelectorAll('[data-sim]').forEach(btn => btn.addEventListener('click', () => {
       let S = norm(store.get('sim'));
       const seedEl = el.querySelector('#sim-seed'), seed = seedEl.value === '' ? null : Number(seedEl.value);
@@ -104,7 +111,7 @@ ${S.hist.length ? sec('最近 100 抽', `<div class="gs-hist">${S.hist.slice().r
         return any(P[p.r].length ? P[p.r] : P[3]);
       };
       const run = n => {
-        const res = simulate(n, { pity: S.pity, guaranteed: S.guaranteed, spark: S.spark, fresh: S.total === 0 }, rng, MODEL, upRate);
+        const res = simulate(n, { pity: S.pity, guaranteed: S.guaranteed, spark: S.spark, done: S.total, had5: S.n6 + S.n5 > 0 }, rng, MODEL, upRate);
         res.pulls.forEach((p, i) => {
           p.n = who(p) || '？';
           p.isNew = !S.owned[p.n]; S.owned[p.n] = (S.owned[p.n] || 0) + 1;
@@ -119,7 +126,8 @@ ${S.hist.length ? sec('最近 100 抽', `<div class="gs-hist">${S.hist.slice().r
       if (btn.dataset.sim === 'up') {
         let all = [], guard = 0;
         while (guard++ < 30) { const p = run(10); all = all.concat(p); if (p.some(x => x.up)) break; }
-        got = all.slice(-10);
+        // 只把六星和最後一輪攤開，前面的抽數在紀錄裡
+        got = all.length > 10 ? all.slice(0, -10).filter(x => x.r === 6).concat(all.slice(-10)).slice(-10) : all;
       } else got = run(Number(btn.dataset.sim));
       S.last = got;
       if (S.log.length > 200) S.log = S.log.slice(-200);

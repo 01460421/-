@@ -52,7 +52,7 @@ export default {
     list.forEach(x => { st.seen[key(x.code)] = st.seen[key(x.code)] || Date.now(); });
     store.set('codes', st);
     body.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-      const t = b.dataset.copy; try { await navigator.clipboard.writeText(t); } catch (e) { /* 舊瀏覽器 */ }
+      const t = b.dataset.copy; try { await navigator.clipboard.writeText(t); } catch (e) { prompt('複製這個兌換碼：', t); return; }
       const s = b.querySelector('span'); s.textContent = '已複製'; setTimeout(() => { s.textContent = '複製'; }, 1500);
     }));
     body.querySelectorAll('[data-done]').forEach(c => c.addEventListener('change', () => {

@@ -2,9 +2,24 @@
 const KEY = 'r1999c-v1';
 const DEF = { skin: 'classic', theme: 'auto', favs: [], plan: null, sim: null, navClosed: [], imgs: true, home: { hide: [] }, seen: {}, lastVisit: 0 };
 let mem = null;
+const fresh = () => JSON.parse(JSON.stringify(DEF));
+/** 只留認得的欄位型別：陣列要是陣列、物件要是物件，其餘型別不合就用預設值；不認得的欄位（手提箱、編隊等）原樣保留。 */
+function clean(o) {
+  const out = fresh();
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  for (const [k, v] of Object.entries(o)) {
+    if (!(k in DEF)) { out[k] = v; continue; }
+    const d = DEF[k];
+    if (Array.isArray(d)) { if (Array.isArray(v)) out[k] = v.filter(x => typeof x === 'string'); }
+    else if (d === null) { if (v === null || (typeof v === 'object' && !Array.isArray(v))) out[k] = v; }
+    else if (typeof d === 'object') { if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = { ...d, ...v }; }
+    else if (typeof v === typeof d) out[k] = v;
+  }
+  return out;
+}
 function read() {
   if (mem) return mem;
-  try { mem = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { mem = { ...DEF }; }
+  try { mem = clean(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { mem = fresh(); }
   return mem;
 }
 function write() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 私密模式 */ } }
@@ -25,8 +40,8 @@ export const store = {
   exportAll: () => JSON.stringify({ app: 'r1999-center', at: new Date().toISOString(), data: read() }, null, 1),
   importAll(text) {
     const j = JSON.parse(text);
-    if (!j || j.app !== 'r1999-center' || typeof j.data !== 'object') throw new Error('不是本站的備份檔');
-    mem = { ...DEF, ...j.data }; write(); subs.forEach(f => f('*'));
+    if (!j || j.app !== 'r1999-center' || !j.data || typeof j.data !== 'object' || Array.isArray(j.data)) throw new Error('這不是司辰資源中心的備份檔');
+    mem = clean(j.data); write(); subs.forEach(f => f('*'));
   },
-  reset() { mem = { ...DEF }; write(); subs.forEach(f => f('*')); },
+  reset() { mem = fresh(); write(); subs.forEach(f => f('*')); },
 };

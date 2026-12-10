@@ -5,7 +5,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.9.0';
+export const VERSION = '0.9.1';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -37,7 +37,6 @@ export const PAGES = {
   favs:     ['我的收藏', '星號收藏的角色與卡池，加上它們現在的狀態與下一次可能出現的時間', '', 'favs'],
   settings: ['設定', '顯示版本與深淺色、首頁區塊、側欄、資料備份與還原', '', 'settings'],
   whatsnew: ['功能介紹', '本站所有功能一覽：依分類瀏覽或搜尋，點了直接前往', '', 'whatsnew'],
-  updates:  ['更新紀錄', '網站每一次的功能新增與修正', '', 'updates'],
   status:   ['系統狀態', '資料的更新時間、官網連線與即時公告服務是否正常', '', 'status'],
   // 子頁（不在側欄）
   share: ['分享的手提箱', '', '', 'share'],
@@ -53,7 +52,7 @@ export const NAV = [
   ['預測與規劃', ['forecast', 'plan', 'pity', 'gachasim', 'materials']],
   ['圖鑑', ['chars', 'psychubes', 'story', 'enemies', 'gallery', 'music', 'items', 'terms', 'outfits', 'packs', 'versions']],
   ['我的', ['favs', 'settings']],
-  ['關於本站', ['whatsnew', 'updates', 'status']],
+  ['關於本站', ['whatsnew', 'status']],
 ];
 const PARENT = { share: 'box', e: 'events', c: 'chars', v: 'versions', p: 'psychubes', i: 'items' };
 const BNAV = [['home', '首頁'], ['calendar', '日曆'], ['banners', '卡池'], ['plan', '規劃']];
@@ -82,10 +81,12 @@ const mods = {};
 
 /* ---------- 路由 ---------- */
 export function parse(hash = location.hash) {
-  const h = decodeURIComponent(hash.replace(/^#\/?/, ''));
-  const [path, qs] = h.split('?');
+  // 先切開路徑與查詢字串再解碼：查詢字串交給 URLSearchParams，路徑解不開（網址被截斷）就照原樣用。
+  const raw = hash.replace(/^#\/?/, ''), i = raw.indexOf('?');
+  let path = i < 0 ? raw : raw.slice(0, i); const qs = i < 0 ? '' : raw.slice(i + 1);
+  try { path = decodeURIComponent(path); } catch { /* 留著原樣 */ }
   const parts = path.split('/').filter(Boolean);
-  return { page: parts[0] || 'home', arg: parts.slice(1).join('/'), q: new URLSearchParams(qs || '') };
+  return { page: parts[0] || 'home', arg: parts.slice(1).join('/'), q: new URLSearchParams(qs) };
 }
 export function go(page, arg, q) {
   const qs = q && q.toString();
@@ -99,6 +100,16 @@ function setQ(k, v) {
 }
 
 let renderSeq = 0, lastKey = '';
+const cssq = v => String(v).replace(/["\\]/g, '\\$&');
+function focusSel(el) {
+  const d = el.dataset || {};
+  if (d.q) return `[data-q="${cssq(d.q)}"]`;
+  if (d.p) return `[data-p="${cssq(d.p)}"]`;
+  if (d.k) return `[data-k="${cssq(d.k)}"][data-v="${cssq(d.v || '')}"]`;
+  if (d.tab) return `[data-tab="${cssq(d.tab)}"]`;
+  if (el.id) return '#' + CSS.escape(el.id);
+  return '';
+}
 async function render(keepScroll) {
   const r = parse(), seq = ++renderSeq;
   const meta = PAGES[r.page];
@@ -113,11 +124,17 @@ async function render(keepScroll) {
       await Promise.all([m.game ? loadGame() : null, ...needs.map(loadX)]); if (seq !== renderSeq) return;
     }
     const ctx = { X, G, D, q: r.q, arg: r.arg, page: r.page, now: Date.now(), store, setQ, go, live: liveNews, PAGES, NAV, applySkin };
-    const focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.q;
+    // 重畫前記下焦點、游標與展開的折疊區，重畫後還原；鍵盤操作與打字才不會被打斷。
+    const same = key === lastKey, ae = document.activeElement;
+    const fsel = same && ae && view.contains(ae) ? focusSel(ae) : '';
+    const caret = fsel && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+    const opened = same ? [...view.querySelectorAll('details')].map(d => d.open) : [];
     const html = m.render(ctx);
     view.innerHTML = html || notFound();
+    if (key !== lastKey && !keepScroll) window.scrollTo(0, 0);
+    if (opened.length) view.querySelectorAll('details').forEach((d, i) => { if (opened[i]) d.open = true; });
     if (m.mount) m.mount(ctx, view);
-    if (focus) { const el = view.querySelector(`[data-q="${focus}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.type !== 'number') el.setSelectionRange(el.value.length, el.value.length); } }
+    if (fsel) { const el = view.querySelector(fsel); if (el) { el.focus({ preventScroll: true }); if (caret && el.setSelectionRange) { try { el.setSelectionRange(caret[0], caret[1]); } catch { /* 這種欄位不能設游標 */ } } } }
     const ph = view.querySelector('.page-h h1');
     if (ph && KICK[r.page]) { const i = Object.keys(PAGES).indexOf(r.page) + 1; ph.insertAdjacentHTML('beforebegin', `<span class="kicker" aria-hidden="true">${i && i < 40 ? `<em>Nº ${ROMAN(i)}</em>` : ''}${KICK[r.page]}</span>`); }
     const h1 = view.querySelector('h1');
@@ -127,7 +144,7 @@ async function render(keepScroll) {
     view.innerHTML = `<div class="empty"><b>這一頁載入失敗</b><p>${esc(err.message)}。重新整理通常就會好；一直失敗的話，請到<a href="#/status">系統狀態</a>看看。</p></div>`;
   }
   paintNav(r.page);
-  if (key !== lastKey && !keepScroll) { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
+  if (key !== lastKey && !keepScroll) view.focus({ preventScroll: true });
   lastKey = key;
   document.body.classList.remove('nav-open');
 }

@@ -2,6 +2,7 @@ import { forecast, RULES, bannerPhases } from '../lib/forecast.js';
 import { ymd, md, addDays, dayStart, isoDay } from '../lib/time.js';
 import { esc, head, sec, pct, lineChart } from '../lib/ui.js';
 
+const away = ms => ms <= 0 ? '已開始' : Math.ceil(ms / 864e5) + ' 天';
 export default {
   render({ D, now }) {
     const fc = forecast(D.vers);
@@ -22,8 +23,8 @@ export default {
   <div><b>${esc(rname(fc.best))}</b><span>目前最準的規則</span></div>
 </div></div>
 ${sec('接下來的版本', `<div class="tbl"><table><thead><tr><th>版本</th><th>預測開始</th><th>可能範圍</th><th>預測的卡池檔期</th><th>距今</th></tr></thead><tbody>
-<tr><td><b>${esc(last.id)}「${esc(last.name)}」</b></td><td class="num">${ymd(last.date)}</td><td><span class="tag ${last.guess ? '' : 'live'}">${last.guess ? '官方活動一覽已公布' : '官方已公布'}</span></td><td class="small">前半 ${md(last.date)} 起，後半約 ${md(addDays(last.date, ph.mid))} 起</td><td class="num">${Math.ceil((dayStart(last.date) - now) / 864e5)} 天</td></tr>
-${fc.next.map((n, i) => `<tr><td>第 ${n.n} 個未來版本<span class="tag pred">預測</span></td><td class="num"><b>${ymd(n.date)}</b>（四）</td><td class="small num">${md(n.lo)} – ${md(n.hi)}</td><td class="small">前半 ${md(n.date)} 起，後半約 ${md(addDays(n.date, ph.mid))} 起，到 ${md(starts[i + 2] || addDays(n.date, 42))}</td><td class="num">${Math.ceil((dayStart(n.date) - now) / 864e5)} 天</td></tr>`).join('')}
+<tr><td><b>${esc(last.id)}「${esc(last.name)}」</b></td><td class="num">${ymd(last.date)}</td><td><span class="tag ${last.guess ? '' : 'live'}">${last.guess ? '官方活動一覽已公布' : '官方已公布'}</span></td><td class="small">前半 ${md(last.date)} 起，後半約 ${md(addDays(last.date, ph.mid))} 起</td><td class="num">${away(dayStart(last.date) - now)}</td></tr>
+${fc.next.map((n, i) => `<tr><td>第 ${n.n} 個未來版本<span class="tag pred">預測</span></td><td class="num"><b>${ymd(n.date)}</b>（四）</td><td class="small num">${md(n.lo)} – ${md(n.hi)}</td><td class="small">前半 ${md(n.date)} 起，後半約 ${md(addDays(n.date, ph.mid))} 起，到 ${md(starts[i + 2] || addDays(n.date, 42))}</td><td class="num">${away(dayStart(n.date) - now)}</td></tr>`).join('')}
 </tbody></table></div>
 <p class="small muted">卡池多半在版本第 ${ph.mid} 天換檔，所以每版分前後兩段。越遠的版本誤差越大。官方公告後改用公告日期。</p>`)}
 ${sec('各規則的回測成績', `<div class="tbl"><table><thead><tr><th>規則</th><th class="num">平均誤差</th><th></th></tr></thead><tbody>${RULES.map(r => `<tr class="${r.id === fc.best ? 'cur' : ''}"><td>${esc(r.name)}</td><td class="num">${fc.score[r.id] == null ? '—' : fc.score[r.id].toFixed(1) + ' 天'}</td><td>${r.id === fc.best ? '<span class="tag live">採用</span>' : ''}</td></tr>`).join('')}</tbody></table></div>`, '聯動版本長度不規則，不計分')}

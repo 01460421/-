@@ -89,7 +89,9 @@ export function simulate(N, state = {}, rng = Math.random, m = MODEL, upRate) {
     const rest = 1 - m.base6 - m.base5, r2 = rng();
     if (r < p) rar = 6; else if (r < p + m.base5) rar = 5; else rar = r2 < m.base4 / rest ? 4 : r2 < (m.base4 + m.base3) / rest ? 3 : 2;
     // 前 10 抽保底五星：第 10 抽還沒出五星以上就改成五星
-    if (m.first10 && state.fresh && i === 9 && !out.some(x => x.r >= 5) && rar < 5) rar = 5;
+    // done：這個卡池已經抽過幾抽；had5：那幾抽裡出過五星以上沒有。單抽十次和一次十連的保底要一樣。
+    const done = state.done != null ? state.done : state.fresh ? 0 : 99;
+    if (m.first10 && done + i === 9 && !state.had5 && !out.some(x => x.r >= 5) && rar < 5) rar = 5;
     let isUp = false;
     if (rar === 6) { isUp = g || rng() < u; g = !isUp && m.guarantee; out.push({ r: 6, up: isUp, at: pity }); pity = 0; }
     else out.push({ r: rar });

@@ -851,3 +851,5 @@ h1, h2, h3, h4 { font-family: var(--font-h); }
   body.has-dock #view { padding-bottom: 150px; }
 }
 #phono-dock .pd-open { justify-self: start; font: 400 11.5px var(--font, sans-serif); color: #d6b26a; text-decoration: underline; text-underline-offset: 3px; background: none; }
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; border-left: 3px solid var(--gold-2, #b98a3a); }
+.form label small { display: block; margin-top: 2px; font-size: 11px; }

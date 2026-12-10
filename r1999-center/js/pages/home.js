@@ -1,6 +1,6 @@
 import { ico } from '../lib/icons.js';
 import { curVer } from '../lib/data.js';
-import { status, DAY, ymd } from '../lib/time.js';
+import { status, DAY, ymd, dur } from '../lib/time.js';
 import { esc, enc, bannerCard, evRow, postRow, sec, empty, artUrl } from '../lib/ui.js';
 
 const p2 = n => String(n).padStart(2, '0');
@@ -44,7 +44,7 @@ export default {
     <div class="cv-cd" id="cv-cd" data-t="${ns}" role="timer" aria-label="距離下一個版本">${cdHtml(left)}</div>
     <p class="cv-ln"><a href="#/v/${enc(next.id)}">${esc(next.id)} 的活動一覽 ›</a><a href="#/forecast">之後的版本預測 ›</a></p>` : `<p>官方還沒公布。</p><p class="cv-ln"><a href="#/forecast">看版本預測 ›</a></p>`}
   </aside>
-  ${tick.length ? `<div class="cv-strip" aria-label="正在進行"><div class="cv-run">${[0, 1].map(k => `<span${k ? ' aria-hidden="true"' : ''}>${tick.map(x => `<a href="#/e/${enc(x.e.id)}"${k ? ' tabindex="-1"' : ''}><i></i>${esc(x.e.name)}<small>${x.sp.e ? '剩 ' + Math.max(0, Math.ceil((x.sp.e - now) / DAY)) + ' 天' : '常駐'}</small></a>`).join('')}</span>`).join('')}</div></div>` : ''}
+  ${tick.length ? `<div class="cv-strip" aria-label="正在進行"><div class="cv-run">${[0, 1].map(k => `<span${k ? ' aria-hidden="true"' : ''}>${tick.map(x => `<a href="#/e/${enc(x.e.id)}"${k ? ' tabindex="-1"' : ''}><i></i>${esc(x.e.name)}<small>${x.sp.e ? '剩 ' + dur(x.sp.e - now) : '常駐'}</small></a>`).join('')}</span>`).join('')}</div></div>` : ''}
 </section>
 <div class="grid g4 medals">
   <a class="stat" href="#/news"><b>${D.posts.length}</b><span>則官方公告</span></a>

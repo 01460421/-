@@ -141,7 +141,8 @@ const CTRL = /【控制】|石化|冰凍|暈眩|沉睡|魅惑|繳械|禁言|定�
 export function roles(h) {
   const t = new Set(), all = h.skills.map(s => s.desc).join('\n');
   for (const s of h.skills) {
-    const k = (s.desc.match(/^[^，；。]{2,6}/) || [''])[0];
+    // 說明常以【狀態】或換行開頭，先拿掉再看第一個詞
+    const k = (s.desc.replace(/^(?:\s|【[^】]*】[:：]?)+/, '').match(/^[^，；。]{2,8}/) || [''])[0];
     if (/攻擊/.test(k)) t.add('輸出');
     if (/群體攻擊/.test(k)) t.add('群攻');
     if (/治療/.test(k)) t.add('治療');
@@ -151,7 +152,8 @@ export function roles(h) {
     if (/吟誦/.test(k)) t.add('吟誦');
   }
   if (/護盾/.test(all)) t.add('護盾');
-  if (/治療|回復.{0,6}生命/.test(all)) t.add('治療');
+  if (/治療|(?:回[復覆]|恢復).{0,8}生命/.test(all)) t.add('治療');
+  if (!t.has('輸出') && /造成.{0,24}(?:創傷|傷害)/.test(all)) t.add('輸出');
   if (CTRL.test(all)) t.add('控制');
   if (/驅散|淨化/.test(all)) t.add('淨化');
   return [...t];

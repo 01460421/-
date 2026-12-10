@@ -23,13 +23,15 @@ export function pointMs(p, verObj, end) {
 export function spanOf(item, verObj) {
   const sp = item.spans || (item.span ? [item.span] : []);
   if (!sp.length) return null;
-  let s = null, e = null, open = false, raw = sp[0];
+  let s = null, e = null, open = false, raw = sp[0], rawE = null;
   for (const x of sp) {
     const a = pointMs(x.s, verObj), b = x.e ? pointMs(x.e, verObj, true) : null;
     if (a != null && (s == null || a < s)) { s = a; raw = x; }
-    if (b == null) open = true; else if (e == null || b > e) e = b;
+    if (b == null) open = true; else if (e == null || b > e) { e = b; rawE = x; }
   }
-  return { s, e: open && e == null ? null : e, raw };
+  // 分成好幾段的活動：顯示的日期和倒數都用「最早開始到最晚結束」，兩邊才對得上。
+  if (sp.length > 1 && rawE && rawE !== raw) raw = { ...raw, e: open ? null : rawE.e };
+  return { s, e: open && e == null ? null : e, raw, parts: sp.length };
 }
 
 export const status = (sp, now) => !sp || sp.s == null ? 'na' : now < sp.s ? 'soon' : sp.e != null && now > sp.e ? 'done' : 'live';

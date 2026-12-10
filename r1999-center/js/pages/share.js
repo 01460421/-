@@ -11,9 +11,9 @@ export default {
     try {
       const p = await B.decode(q.c, G);
       if (!B.startPreview(p)) throw new Error('瀏覽器不允許暫存，無法進入預覽');
-      go(q.to === 'teams' ? 'teams' : 'box');
+      location.replace('#/' + (q.to === 'teams' ? 'teams' : 'box'));
     } catch (e) {
-      el.innerHTML = `<div class="empty"><b>這個分享網址打不開</b><p>${esc(e.message)}。可能是網址被截斷了，請對方重新複製一次，或改用匯出圖片。</p><p><a href="#/box">回到我的手提箱</a></p></div>`;
+      el.innerHTML = `<div class="empty"><b>這個分享網址打不開</b><p>網址不完整，多半是複製時被截斷了。請對方重新複製一次，或改用匯出圖片。</p><p><a href="#/box">回到我的手提箱</a></p></div>`;
     }
   },
 };
