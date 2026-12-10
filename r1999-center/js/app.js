@@ -5,7 +5,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -30,6 +30,10 @@ export const PAGES = {
   outfits:  ['衣著圖鑑', '各版衣著上新的衣著、角色、系列與售價', '', 'outfits'],
   packs:    ['禮包圖鑑', '櫃員機禮包的售價、限購、內容與上架時間，可依價位與內容搜尋', '', 'packs'],
   versions: ['版本總覽', '台版從公測到現在的每一個版本：開始日、長度、新角色、新心相、維護補償與活動數', '', 'versions'],
+  box:      ['我的手提箱', '登記持有的角色（等級、洞悉、共鳴、塑造、衣著）與心相（增幅）；預設值、未來視、分享網址與匯出圖片', '', 'box'],
+  teams:    ['編隊室', '最多八支隊伍、三位上場加替補與心相；即時分析靈感克制、傷害類型、技能定位、估算數值，以及適合挑戰的主線首領', '', 'teams'],
+  boxstat:  ['箱子診斷', '手提箱的完整分析：收集率、靈感與星級分布、養成深度、六星估算投入、材料缺口、心相契合、靈感應對與首領對策、還沒有的六星', '', 'boxstat'],
+  codes:    ['兌換碼', '台服、日服、國際服目前可用的兌換碼：一鍵複製、標記已兌換、上次來之後新增的會標「新」，跨服通用的碼會註明', '', 'codes'],
   favs:     ['我的收藏', '星號收藏的角色與卡池，加上它們現在的狀態與下一次可能出現的時間', '', 'favs'],
   settings: ['設定', '顯示版本與深淺色、首頁區塊、側欄、資料備份與還原', '', 'settings'],
   whatsnew: ['功能介紹', '本站所有功能一覽：依分類瀏覽或搜尋，點了直接前往', '', 'whatsnew'],
@@ -37,20 +41,22 @@ export const PAGES = {
   status:   ['系統狀態', '資料的更新時間、官網連線與即時公告服務是否正常', '', 'status'],
   about:    ['關於與資料來源', '資料從哪裡來、時間怎麼算、機率模型的依據、已知限制與權利聲明', '', 'about'],
   // 子頁（不在側欄）
+  share: ['分享的手提箱', '', '', 'share'],
   e: ['活動詳情', '', '', 'event'], c: ['角色詳情', '', '', 'char'], v: ['版本詳情', '', '', 'version'], p: ['心相詳情', '', '', 'psychube'], i: ['道具詳情', '', '', 'item'],
 };
 // 頁首的英文小標（1920 年代刊物式的欄目名），只是裝飾，螢幕閱讀器略過。
-const KICK = { story: 'The Chronicle', enemies: 'Rogues Gallery', music: 'Phonograph', items: 'Inventory', terms: 'Glossary', psychubes: 'Psychubes', gallery: 'The Gallery', materials: 'Workshop', home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
+const KICK = { box: 'The Suitcase', teams: 'Ensemble', boxstat: 'Diagnosis', codes: 'Redemption', story: 'The Chronicle', enemies: 'Rogues Gallery', music: 'Phonograph', items: 'Inventory', terms: 'Glossary', psychubes: 'Psychubes', gallery: 'The Gallery', materials: 'Workshop', home: 'The Chronograph', news: 'Bulletin', calendar: 'Almanac', events: 'Programme', banners: 'Summoning', forecast: 'Forecast', plan: 'Ledger', pity: 'Pity Reckoner', gachasim: 'Simulation', chars: 'Dramatis Personae', outfits: 'Wardrobe', packs: 'Atelier', versions: 'Chronicle', favs: 'Keepsakes', settings: 'Preferences', whatsnew: 'Prospectus', updates: 'Errata', status: 'Telegraph', about: 'Colophon', e: 'Programme', c: 'Dramatis Personae', v: 'Chronicle' };
 const ROMAN = n => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((o, [v, r]) => { while (n >= v) { o += r; n -= v; } return o; }, '');
 export const NAV = [
   ['主頁', ['home']],
-  ['即時資訊', ['news', 'calendar', 'events', 'banners']],
+  ['即時資訊', ['news', 'calendar', 'events', 'banners', 'codes']],
+  ['司辰的手提箱', ['box', 'teams', 'boxstat']],
   ['預測與規劃', ['forecast', 'plan', 'pity', 'gachasim', 'materials']],
   ['圖鑑', ['chars', 'psychubes', 'story', 'enemies', 'gallery', 'music', 'items', 'terms', 'outfits', 'packs', 'versions']],
   ['我的', ['favs', 'settings']],
   ['關於本站', ['whatsnew', 'updates', 'status', 'about']],
 ];
-const PARENT = { e: 'events', c: 'chars', v: 'versions', p: 'psychubes', i: 'items' };
+const PARENT = { share: 'box', e: 'events', c: 'chars', v: 'versions', p: 'psychubes', i: 'items' };
 const BNAV = [['home', '首頁'], ['calendar', '日曆'], ['banners', '卡池'], ['plan', '規劃']];
 const SKINS = [['classic', '原版'], ['literary', '文青版'], ['storm', '暴雨版']];
 

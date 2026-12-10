@@ -1,11 +1,11 @@
 {
   "name": "r1999-center",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "司辰資源中心：重返未來：1999 台版資源中心",
   "type": "commonjs",
   "scripts": {
-    "test": "node --test tests/lib.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "smoke": "node tools/smoke.cjs",
     "data": "python3 tools/build.py"
   }

@@ -27,6 +27,10 @@ const P = {
   about: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/>',
   story: '<path d="M4 5c3-1 5-1 8 1v14c-3-2-5-2-8-1z"/><path d="M20 5c-3-1-5-1-8 1v14c3-2 5-2 8-1z"/>',
   enemies: '<path d="M12 3c4 0 7 3 7 7 0 3-2 4-2 6v3H7v-3c0-2-2-3-2-6 0-4 3-7 7-7z"/><circle cx="9.5" cy="11" r="1.2"/><circle cx="14.5" cy="11" r="1.2"/><path d="M10 19v-2M14 19v-2"/>',
+  box: '<rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8"/><path d="M3 13h18M10 13v2h4v-2"/>',
+  teams: '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M3 19c0-3 2-5 4-5s3 1 5 1 3-1 5-1 4 2 4 5"/>',
+  boxstat: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><circle cx="19" cy="6" r="2.5"/><path d="m21 8 1.5 1.5"/>',
+  codes: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M9 6v12" stroke-dasharray="2 2"/><path d="M13 10h5M13 14h3"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 export const ico = (k, cls = 'ico') => P[k] ? `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>` : '';
