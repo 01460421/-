@@ -853,3 +853,10 @@ h1, h2, h3, h4 { font-family: var(--font-h); }
 #phono-dock .pd-open { justify-self: start; font: 400 11.5px var(--font, sans-serif); color: #d6b26a; text-decoration: underline; text-underline-offset: 3px; background: none; }
 .preview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; border-left: 3px solid var(--gold-2, #b98a3a); }
 .form label small { display: block; margin-top: 2px; font-size: 11px; }
+
+/* 存雨滴規劃：自訂抽數與卡池編輯列 */
+.wish-c { white-space: nowrap; }
+.wish-c .wish-n { width: 4.2em; margin-left: 6px; text-align: right; }
+.lnk { border: 0; background: none; padding: 0 2px; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--gold-2, #b98a3a); text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
+.edrow > td { background: color-mix(in srgb, var(--gold-2, #b98a3a) 8%, transparent); padding: 14px 16px; }
+.edrow .ed-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }

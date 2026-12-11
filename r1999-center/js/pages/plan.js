@@ -2,20 +2,41 @@ import { MODEL } from '../lib/gacha.js';
 import { INCOME, project, pullsOf, encodePlan, decodePlan } from '../lib/plan.js';
 import { forecast, bannerPhases } from '../lib/forecast.js';
 import { upCount, isLimited } from '../lib/data.js';
-import { status, ymd, md, addDays, dayStart, DAY } from '../lib/time.js';
+import { status, ymd, md, addDays, dayStart, isoDay, DAY } from '../lib/time.js';
 import { esc, enc, head, sec, pct, lineChart, chip } from '../lib/ui.js';
 
-const DEF = () => ({ rain: 0, tickets: 0, pity: 0, g: 0, card: 0, inc: { ...INCOME }, wish: {} });
+const DEF = () => ({ rain: 0, tickets: 0, pity: 0, g: 0, card: 0, inc: { ...INCOME }, wish: {}, custom: [], over: {} });
+/** 卡池類型：決定 UP 機率與有沒有 200 抽兌換。 */
+const TYPES = [['single', '單 UP'], ['double', '雙 UP'], ['ltd', '限定（200 抽可兌換）']];
+const typeOf = t => (TYPES.some(([k]) => k === t) ? t : 'single');
+const rateOf = t => ({ upRate: t === 'double' ? MODEL.upRate2 : MODEL.upRate, spark: t === 'ltd' ? 200 : 0 });
+const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d || '') && !isNaN(dayStart(d));
+/** 自訂卡池與預測檔期的改動都可能來自分享連結或舊資料，一律先清過。 */
+function cleanCustom(list) {
+  return (Array.isArray(list) ? list : []).slice(0, 20).map(x => Array.isArray(x) ? { id: x[0], name: x[1], s: x[2], e: x[3], type: x[4] } : x)
+    .filter(x => x && /^c[a-z0-9]{1,12}$/.test(x.id || '') && isDay(x.s))
+    .map(x => ({ id: x.id, name: String(x.name || '').trim().slice(0, 30) || '自訂卡池', s: x.s, e: isDay(x.e) && x.e >= x.s ? x.e : x.s, type: typeOf(x.type) }));
+}
+function cleanOver(o) {
+  const out = {};
+  Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 40).forEach(([k, v]) => { if (/^v\d+[ab]$/.test(k) && v) out[k] = { name: String(v.name || '').trim().slice(0, 30), type: typeOf(v.type) }; });
+  return out;
+}
+const parse = (t, d) => { try { return JSON.parse(t); } catch (e) { return d; } };
 /** 分享連結裡的規劃：只讀出來給人看，不寫進儲存。願望用「,」分隔（卡池編號本身有句點），舊連結的「.」也認。 */
 function fromShare(s) {
   const o = decodePlan(s), P = DEF();
   ['rain', 'tickets', 'pity', 'g', 'card'].forEach(k => { if (o[k] != null) P[k] = Math.max(0, Number(o[k]) || 0); });
   const w = o.w || '';
   (w.includes(',') || !/\.[^~.]*\./.test(w) ? w.split(w.includes(',') ? ',' : '.') : w.split(/\.(?=[^~]*~)/)).forEach(x => { const i = x.lastIndexOf('~'); if (i > 0) P.wish[x.slice(0, i)] = x.slice(i + 1); });
+  P.custom = cleanCustom(parse(o.c, [])); P.over = cleanOver(parse(o.o, {}));
   return P;
 }
-const shareQS = P => encodePlan({ rain: P.rain, tickets: P.tickets, pity: P.pity, g: P.g, card: P.card, w: Object.entries(P.wish).filter(([, v]) => v).map(([k, v]) => k + '~' + v).join(',') });
-const WISH = [['', '不抽'], ['10', '10 抽'], ['50', '50 抽'], ['up', '抽到 UP'], ['140', '抽滿保底 140']];
+const shareQS = P => encodePlan({ rain: P.rain, tickets: P.tickets, pity: P.pity, g: P.g, card: P.card, w: Object.entries(P.wish).filter(([, v]) => v).map(([k, v]) => k + '~' + v).join(','),
+  c: (P.custom || []).length ? JSON.stringify(P.custom.map(x => [x.id, x.name, x.s, x.e, x.type])) : '', o: Object.keys(P.over || {}).length ? JSON.stringify(P.over) : '' });
+const WISH = [['', '不抽'], ['10', '10 抽'], ['50', '50 抽'], ['c', '自訂抽數'], ['up', '抽到 UP'], ['140', '抽滿保底 140']];
+/** 自訂抽數存成 n30 這樣的字串，才不會和預設的 10、50、140 混在一起。 */
+const wishNum = w => (/^n?\d+$/.test(w) ? Number(w.replace('n', '')) : w);
 
 /** 未來卡池：資料裡還沒結束、有六星 UP 的卡池，加上預測版本的前後半檔期。 */
 export function futurePools(D, now) {
@@ -39,10 +60,14 @@ export default {
     const P = shared || { ...DEF(), ...(store.get('plan') || {}) }; P.inc = { ...INCOME, ...(P.inc || {}) };
     // 舊版把預測檔期記成 p1a（第幾個未來版本），資料一更新就會錯位；換成絕對的版本序號。
     P.wish = Object.fromEntries(Object.entries(P.wish || {}).map(([k, v]) => { const m = /^p(\d+)([ab])$/.exec(k); return [m ? 'v' + (D.vers.length + Number(m[1])) + m[2] : k, v]; }));
-    const { pools, vstarts } = futurePools(D, now);
+    P.custom = cleanCustom(P.custom); P.over = cleanOver(P.over);
+    const fp = futurePools(D, now), vstarts = fp.vstarts, ed = shared ? '' : q.get('ed') || '';
+    const pools = fp.pools.map(p => { const o = !p.real && P.over[p.id]; return o ? { ...p, name: o.name || p.name, ...rateOf(o.type), type: o.type, edited: true, ltd: o.type === 'ltd' } : p; })
+      .concat(P.custom.map(c => ({ id: c.id, name: c.name, sub: '', s: dayStart(c.s), e: dayStart(c.e) + DAY - 1, ...rateOf(c.type), type: c.type, custom: true, ltd: c.type === 'ltd', ds: c.s, de: c.e })))
+      .sort((a, b) => a.s - b.s);
     const wishOf = id => P.wish[id] || '';
     const res = project({ now, stock: { rain: P.rain, tickets: P.tickets, pity: P.pity, guaranteed: !!P.g }, inc: P.inc, card: !!P.card, versions: vstarts,
-      pools: pools.map(p => ({ ...p, wish: /^\d+$/.test(wishOf(p.id)) ? Number(wishOf(p.id)) : wishOf(p.id) })) });
+      pools: pools.map(p => ({ ...p, wish: wishNum(wishOf(p.id)) })) });
     const perVer = Math.round((42 * (P.inc.daily + (P.card ? P.inc.monthCard : 0)) + 6 * P.inc.weekly + P.inc.perVersion) / MODEL.cost + P.inc.ticketsPerVersion);
     const endT = pools.length ? pools[pools.length - 1].e : now + 180 * DAY;
     const maxY = Math.max(20, ...res.curve.map(c => c.pulls));
@@ -62,17 +87,18 @@ ${shared ? `<div class="card preview-bar" role="status"><b>這是別人分享的
 <div class="filters" style="margin:12px 0 0"><span class="small">現在能抽 <b class="num">${pullsOf(P.rain, P.tickets)}</b> 抽</span><span class="count"><button class="btn ghost" type="button" data-plan="share">複製分享連結</button> <button class="btn ghost" type="button" data-plan="reset">清空</button></span></div></div>
 ${wanted.length ? `<div class="card" style="margin-top:12px"><div class="kpi">${wanted.map(r => `<div><b class="${r.prob == null ? '' : r.prob >= 0.9 ? 'pill-ok' : r.prob >= 0.5 ? 'pill-mid' : 'pill-bad'}">${r.prob == null ? r.spend + ' 抽' : pct(r.prob)}</b><span>${esc(r.name)}${r.prob == null ? '' : ' 抽到 UP'}</span></div>`).join('')}</div></div>` : ''}
 ${sec('能抽的抽數', `<div class="card">${chart}<p class="small muted">每個卡池結束前一小時的可用抽數；抽了的池會往下掉（照抽到 UP 的中位數扣）。紅線＝不到五成的池。</p></div>`)}
-${sec('每一個未來卡池', `<div class="tbl"><table><thead><tr><th>卡池</th><th>時間</th><th>想抽</th><th class="num">那時能抽</th><th class="num">抽到 UP</th><th class="num">需要（五成／九成）</th><th class="num">抽完剩</th></tr></thead><tbody>${res.rows.map(r => `<tr class="${r.wish ? 'cur' : ''}"><td><b>${r.real ? `<a href="#/e/${enc(r.id)}">${esc(r.name)}</a>` : esc(r.name)}</b>${r.real ? '' : ' <span class="tag pred">預測</span>'}${r.ltd ? ' <span class="tag ltd">限定</span>' : ''}<div class="small muted">${esc(r.sub || '')}</div></td><td class="small nowrap">${md(new Date(r.s + 8 * 3600e3).toISOString().slice(0, 10))} – ${r.e ? md(new Date(r.e + 8 * 3600e3).toISOString().slice(0, 10)) : ''}</td><td><select class="field" data-w="${esc(r.id)}" aria-label="想抽多少">${WISH.map(([v, l]) => `<option value="${v}"${wishOf(r.id) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td><td class="num">${r.avail}</td><td class="num">${r.prob == null ? '—' : `<span class="${r.prob >= 0.9 ? 'pill-ok' : r.prob >= 0.5 ? 'pill-mid' : 'pill-bad'}">${pct(r.prob)}</span>`}</td><td class="num">${r.need ? r.need.p50 + '／' + r.need.p90 : '—'}</td><td class="num">${r.wish ? r.left : '—'}</td></tr>`).join('')}</tbody></table></div>
-<p class="small muted">機率從你目前的墊抽與大保底算起，之後每池從零算。限定徵集計入 200 抽兌換。預測檔期的角色未公布，先留空。</p>`)}`;
+${sec('每一個未來卡池', `<div class="tbl"><table><thead><tr><th>卡池</th><th>時間</th><th>想抽</th><th class="num">那時能抽</th><th class="num">抽到 UP</th><th class="num">需要（五成／九成）</th><th class="num">抽完剩</th></tr></thead><tbody>${res.rows.map(r => `<tr class="${r.wish ? 'cur' : ''}"><td><b>${r.real ? `<a href="#/e/${enc(r.id)}">${esc(r.name)}</a>` : esc(r.name)}</b>${r.real ? '' : r.custom ? ' <span class="tag pred">自訂</span>' : ' <span class="tag pred">預測</span>'}${r.ltd ? ' <span class="tag ltd">限定</span>' : ''}<div class="small muted">${esc(r.sub || '')}${r.real || shared ? '' : ` <button class="lnk" type="button" data-ed="${esc(r.id)}" aria-expanded="${ed === r.id}">${ed === r.id ? '收起' : '編輯'}</button>`}</div></td><td class="small nowrap">${md(new Date(r.s + 8 * 3600e3).toISOString().slice(0, 10))} – ${r.e ? md(new Date(r.e + 8 * 3600e3).toISOString().slice(0, 10)) : ''}</td><td class="wish-c"><select class="field" data-w="${esc(r.id)}" aria-label="想抽多少">${WISH.map(([v, l]) => `<option value="${v}"${(/^n\d+$/.test(wishOf(r.id)) ? 'c' : wishOf(r.id)) === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${/^n\d+$/.test(wishOf(r.id)) ? `<input class="field wish-n" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-wn="${esc(r.id)}" value="${wishOf(r.id).slice(1)}" aria-label="自訂抽數"><span class="small muted">抽</span>` : ''}</td><td class="num">${r.avail}</td><td class="num">${r.prob == null ? '—' : `<span class="${r.prob >= 0.9 ? 'pill-ok' : r.prob >= 0.5 ? 'pill-mid' : 'pill-bad'}">${pct(r.prob)}</span>`}</td><td class="num">${r.need ? r.need.p50 + '／' + r.need.p90 : '—'}</td><td class="num">${r.wish ? r.left : '—'}</td></tr>${ed === r.id && !r.real ? `<tr class="edrow"><td colspan="7"><div class="form"><label>名稱<input class="field" type="text" maxlength="30" data-e="name" value="${esc(r.name)}"></label><label>類型<select class="field" data-e="type">${TYPES.map(([k, l]) => `<option value="${k}"${(r.type || 'single') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>${r.custom ? `<label>開始<input class="field" type="date" data-e="s" value="${r.ds}"></label><label>結束<input class="field" type="date" data-e="e" value="${r.de}" min="${r.ds}"></label>` : ''}</div><div class="ed-act"><button class="btn" type="button" data-ed="${esc(r.id)}">完成</button> ${r.custom ? '<button class="btn ghost" type="button" data-e="del">刪除這個卡池</button>' : r.edited ? '<button class="btn ghost" type="button" data-e="del">還原成預測</button>' : ''}${r.custom ? '' : '<span class="small muted">預測檔期的日期跟著版本預測走，不能改。</span>'}</div></td></tr>` : ''}`).join('')}</tbody></table></div>
+${shared ? '' : '<p><button class="btn ghost" type="button" data-plan="add">新增自訂卡池</button></p>'}
+<p class="small muted">機率從你目前的墊抽與大保底算起，之後每池從零算。限定徵集計入 200 抽兌換。預測檔期的角色未公布，可以按「編輯」填上名稱和類型。</p>`)}`;
   },
   mount(ctx, el) {
     const { store } = ctx, shared = ctx.q.get('p');
     if (shared) {
-      el.querySelectorAll('[data-p], [data-w], [data-plan="reset"], [data-plan="resetinc"]').forEach(x => { x.disabled = true; });
+      el.querySelectorAll('[data-p], [data-w], [data-wn], [data-plan="reset"], [data-plan="resetinc"]').forEach(x => { x.disabled = true; });
       el.querySelector('[data-plan="back"]')?.addEventListener('click', () => ctx.setQ('p', ''));
       el.querySelector('[data-plan="adopt"]')?.addEventListener('click', () => { if (confirm('用這份規劃取代你自己的？')) { const P = fromShare(shared); P.inc = { ...INCOME, ...((store.get('plan') || {}).inc || {}) }; store.set('plan', P); ctx.setQ('p', ''); } });
     }
-    const get = () => { const P = { ...DEF(), ...(store.get('plan') || {}) }; P.inc = { ...INCOME, ...(P.inc || {}) }; P.wish = { ...(P.wish || {}) }; return P; };
+    const get = () => { const P = { ...DEF(), ...(store.get('plan') || {}) }; P.inc = { ...INCOME, ...(P.inc || {}) }; P.wish = { ...(P.wish || {}) }; P.custom = cleanCustom(P.custom); P.over = cleanOver(P.over); return P; };
     const save = P => { store.set('plan', P); if (ctx.q.get('p')) ctx.setQ('p', ''); else ctx.setQ('_', ''); };
     let tmr;
     el.querySelectorAll('[data-p]').forEach(inp => inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', () => {
@@ -83,11 +109,32 @@ ${sec('每一個未來卡池', `<div class="tbl"><table><thead><tr><th>卡池</t
         save(P);
       }, inp.tagName === 'SELECT' ? 0 : 400);
     }));
-    el.querySelectorAll('[data-w]').forEach(s => s.addEventListener('change', () => { const P = get(); P.wish[s.dataset.w] = s.value; save(P); }));
+    el.querySelectorAll('[data-w]').forEach(s => s.addEventListener('change', () => { const P = get(); P.wish[s.dataset.w] = s.value === 'c' ? 'n30' : s.value; save(P); }));
+    el.querySelectorAll('[data-wn]').forEach(i => i.addEventListener('change', () => { const P = get(), n = Math.min(999, Math.max(1, Math.floor(Number(i.value)) || 1)); P.wish[i.dataset.wn] = 'n' + n; save(P); }));
+    if (!shared) {
+      const ed = ctx.q.get('ed') || '';
+      el.querySelectorAll('[data-ed]').forEach(b => b.addEventListener('click', () => ctx.setQ('ed', ed === b.dataset.ed ? '' : b.dataset.ed)));
+      el.querySelectorAll('.edrow [data-e]').forEach(x => x.addEventListener(x.tagName === 'BUTTON' ? 'click' : 'change', () => {
+        const P = get(), k = x.dataset.e, c = P.custom.find(y => y.id === ed);
+        if (k === 'del') {
+          if (c) { if (!confirm('刪除「' + c.name + '」？')) return; P.custom = P.custom.filter(y => y.id !== ed); delete P.wish[ed]; } else delete P.over[ed];
+          store.set('plan', P); ctx.setQ('ed', ''); return;
+        }
+        if (c) { c[k] = x.value; if (k === 's' && c.e < c.s) c.e = c.s; }
+        else { const row = x.closest('.edrow'); P.over[ed] = { name: row.querySelector('[data-e="name"]').value, type: row.querySelector('[data-e="type"]').value }; }
+        save(P);
+      }));
+    }
     el.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.plan, P = get();
       if (a === 'reset' && confirm('清空整個規劃？')) { store.set('plan', DEF()); ctx.setQ('_', ''); }
       if (a === 'resetinc') { P.inc = { ...INCOME }; save(P); }
+      if (a === 'add') {
+        if (P.custom.length >= 20) { alert('自訂卡池最多 20 個。'); return; }
+        const id = 'c' + Date.now().toString(36), d = isoDay(ctx.now || Date.now());
+        P.custom.push({ id, name: '自訂卡池', s: d, e: addDays(d, 13), type: 'single' });
+        store.set('plan', P); ctx.setQ('ed', id);
+      }
       if (a === 'share') {
         const qs = shareQS(shared ? fromShare(shared) : P);
         const url = location.origin + location.pathname + '#/plan?p=' + encodeURIComponent(qs);
