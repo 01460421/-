@@ -1,0 +1,45 @@
+/* 版本紀錄（#versions）：方格與髮絲線，藍印只用在帶來主線章節的版本和「今天」 */
+.vs-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--hair);margin-bottom:26px}
+.vs-sum>div{padding:14px 16px;border-right:1px solid var(--hair);display:grid;gap:4px;align-content:start}
+.vs-sum>div:last-child{border-right:0}
+.vs-sum b{font-size:26px;line-height:1.2;font-weight:400}
+.vs-sum .nx b{font-family:var(--f-display);font-size:19px;font-weight:700}
+.vs-sum .nx .mono{color:var(--mark);font-size:14px}
+@media (max-width:760px){.vs-sum{grid-template-columns:1fr 1fr}.vs-sum>div:nth-child(2){border-right:0}.vs-sum>div:nth-child(-n+2){border-bottom:1px solid var(--hair)}}
+.vs-fig{margin:0 0 34px}
+.vs-axis{width:100%;height:auto;display:block;overflow:visible}
+.vs-axis .base{stroke:var(--ink);stroke-width:1}
+.vs-axis .tk{stroke:var(--slate);stroke-width:1.5}
+.vs-axis .tk.ch{stroke:var(--mark);stroke-width:2.5}
+.vs-axis .tk.up{stroke-dasharray:3 3}
+.vs-axis .tk.co{stroke:var(--ink);stroke-width:1}
+.vs-axis .yr{font-family:var(--f-mono);font-size:12px;fill:var(--slate)}
+.vs-axis .chn{font-family:var(--f-mono);font-size:12px;fill:var(--mark);text-anchor:middle}
+.vs-axis .chn.up{fill:var(--slate)}
+.vs-axis .now{fill:var(--mark)}
+.vs-fig figcaption{margin-top:8px}
+.vs-h{display:flex;align-items:baseline;gap:12px;font-family:var(--f-display);font-size:22px;font-weight:700;letter-spacing:.12em;margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.vs-h .mono{font-size:26px;font-weight:400;letter-spacing:.04em}
+.vs-list{display:grid}
+.vs-row{display:grid;grid-template-columns:64px minmax(0,1.3fr) 190px minmax(0,1.2fr);gap:6px 18px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--hair)}
+.vs-v{font-size:17px}
+.vs-n{font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.04em}
+.vs-d{font-size:14px;color:var(--slate)}
+.vs-c{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px}
+.vs-ch{color:var(--mark);text-decoration:none;border-bottom:1px solid currentColor}
+.vs-ch:hover{color:var(--ink)}
+.vs-sp{color:var(--slate);font-size:14px}
+.vs-tag{font-style:normal;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;border:1px solid var(--hair);padding:0 6px;margin-left:8px;color:var(--slate);vertical-align:2px;white-space:nowrap}
+.vs-ch-soon{color:var(--slate)}
+.vs-row.co .vs-v{color:var(--slate)}
+.vs-row.has-ch .vs-v{color:var(--mark)}
+.vs-row.up{color:var(--slate)}
+.vs-row.up .vs-n{font-style:italic}
+.vs-row.up .vs-d{color:var(--mark)}
+.vs-note{color:var(--slate);font-size:14px;margin-top:22px}
+@media (max-width:760px){
+  .vs-fig{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .vs-axis{min-width:880px}
+  .vs-row{grid-template-columns:52px minmax(0,1fr);gap:2px 12px}
+  .vs-d,.vs-c{grid-column:2}
+}
