@@ -8,7 +8,7 @@
   const A = window.__A, K = A.K, { $, CH } = A;
 
   /* v：版本號；name：台版官網的版本名稱；date：台版上線的日子（台北時間）；
-     ch：帶來的主線章節（對到 CH 的 c0…c13）；sp：特別篇、聯動劇情；tag：週年等標記；collab：聯動版本；
+     ch：帶來的主線章節（對到 CH 的 c0…c14）；sp：特別篇、聯動劇情；tag：週年等標記；collab：聯動版本；
      bare：名稱不加「」；guess：日期是推定的（4.0 的公告只寫「12/17 版本更新後」）。
      日期是官網更新公告裡【維護時間】那一天（05:00–10:00）。台版沒有 2.9 的公告：2.7 之後是聯動版本 S01，接著是 2.8 和 3.0。 */
   const VERS = [
@@ -43,7 +43,7 @@
     { v: '3.7', name: '他者的悲哀', date: '2026-08-13', ch: [13], tag: '三週年' },
     { v: '3.8', name: '世紀末尺度', date: '2026-09-24' },
     { v: '3.9', name: '重燃！流金之海', date: '2026-11-05' },
-    { v: '4.0', name: '應門者', date: '2026-12-17', guess: true, ch: [14], sp: '特別篇〈船喻〉' },
+    { v: '4.0', name: '應門者', date: '2026-12-17', ch: [14], sp: '特別篇〈船喻〉' },
   ];
 
   const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -64,7 +64,7 @@
 
   function chLink(n) {
     const c = CH[n];
-    if (!c) return K.h('span.vs-ch-soon', { text: typeof NEXT_CH !== 'undefined' && n === 14 ? '第' + NEXT_CH.no + '章〈' + NEXT_CH.zh + '〉' : '第 ' + n + ' 章' });
+    if (!c) return K.h('span.vs-ch-soon', { text: typeof NEXT_CH !== 'undefined' && n === NEXT_CH.n && NEXT_CH.zh ? '第' + NEXT_CH.no + '章〈' + NEXT_CH.zh + '〉' : '第 ' + n + ' 章' });
     return K.h('a.vs-ch', { href: '#' + c.id, text: c.no + '〈' + c.zh + '〉' });
   }
 

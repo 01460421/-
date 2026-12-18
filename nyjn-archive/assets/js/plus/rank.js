@@ -13,7 +13,7 @@
   const ACH = [
     ['stamp1', '第一枚戳記', '在任何一間展間蓋下「我讀完了」。', d => cnt(d.read) >= 1],
     ['act1', '生者與餘眾', '蓋滿第一幕：序幕至第七章。', d => CH.slice(0, 8).every(c => d.read[c.id])],
-    ['stamp14', '十四間展間', '十四章全部蓋章。', d => CH.every(c => d.read[c.id])],
+    ['stamp14', '全部的展間', '每一章都蓋了章。', d => CH.every(c => d.read[c.id])],
     ['plates', '顯影完畢', '看過每一張底片。', () => A.Reader.seenAll()],
     ['film', '散場', '在放映廳把紀錄片放到尾聲。', () => !!K.bag('fm', { fin: 0 }).fin],
     ['choices', '八個時刻', '做完司辰的八個抉擇。', d => allPicked(d)],

@@ -247,6 +247,12 @@ def outfits(body):
 # ---------- 主程式 ----------
 def main():
     posts = json.load(open(os.path.join(ROOT, 'cache', 'posts.json'), encoding='utf-8'))
+    # 官網偶爾把上一版的維護公告留在同一頁的前面（4.0 那則就是）：一則公告裡出現兩次開頭語時，只留最後一份。
+    for p in posts:
+        h = p.get('html') or ''
+        if h.count('親愛的司辰') > 1:
+            i = h.rfind('親愛的司辰'); j = h.rfind('<p', 0, i)
+            p['html'] = h[j if j >= 0 else i:]
     for p in posts:
         p['cat'] = post_cat(p['title'])
         p['ver'] = ver_of(p['title']) if p['cat'] in ('roundup', 'maint', 'devnote') or 'QA' in p['title'] else None

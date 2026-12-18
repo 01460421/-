@@ -23,7 +23,7 @@ const range = (prefix, from, to) =>
 export const SCENES = range('s', 1, 8); // 投票的八個時刻
 export const STORM_COUNT = 11; // 十一場雨，索引 0..10
 export const QUESTIONS = new Set(range('q', 1, 12)); // 未解之謎
-export const CHAPTERS = new Set(range('c', 0, 13)); // 章節
+export const CHAPTERS = new Set(range('c', 0, 14)); // 章節
 export const REACTIONS = ['a', 'b', 'c'];
 
 export const LIMITS = {

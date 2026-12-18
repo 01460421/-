@@ -6,7 +6,7 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const RM=document.documentElement.dataset.motion==='less'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const CH=FILM.filter(s=>/^c\d+$/.test(s.id));
 const chOf=id=>CH.find(c=>c.id===id),chIx=id=>CH.findIndex(c=>c.id===id);
-const ACTS=[['第一幕','生者與餘眾',0,7],['第二幕','旅行歸來',8,10],['第三幕','故事的根鬚',11,13]];
+const ACTS=[['第一幕','生者與餘眾',0,7],['第二幕','旅行歸來',8,10],['第三幕','故事的根鬚',11,13],['第四幕','門與應門者',14,14]];
 const pad=n=>String(n).padStart(2,'0');
 const fmtDate=ts=>{const d=new Date(ts);return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -64,7 +64,7 @@ const stormShot=i=>({p:'storm',a:{from:yr(SD[i].f),to:yr(SD[i].t)},cues:[]});
 /* ---------- 路由 ---------- */
 const ROOMS=[
  ['chronicle','暴雨年表','十一場雨排成一條線，看日曆怎麼折返。'],
- ['chapters','章節檔案','序幕至第十三章，十四間展間的底片與說明。'],
+ ['chapters','章節檔案','序幕至第十四章，十五間展間的底片與說明。'],
  ['film','放映廳','紀錄片《逆雨紀年》，從片頭放到尾聲。'],
  ['choices','司辰的抉擇','八個時刻，換你站在她的位置。'],
  ['rain','你的暴雨','寫下名字和生日，走一遍屬於你的那場雨。'],
@@ -139,12 +139,14 @@ function stormPaint(){const i=Case.d.era,s=SD[i],d=yr(s.t)-yr(s.f);document.quer
 enter.chronicle=function(){chartDraw();stormPaint();emit('chronicle')};
 
 /* ---------- 下一章：照台北時間的日期換說法 ---------- */
-function nextCh(kind){const N=NEXT_CH,today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),[,m,d]=N.date.split('-').map(Number),md=m+' 月 '+d+' 日';
+function nextCh(kind){const N=NEXT_CH,ch='第'+N.no+'章';
+  if(!N.date)return{tick:ch+'的台版日期還沒有公布',card:ch+' · 台版未公布',sub:'名稱與日期等官方公告',btn:ch+'台版還沒有公布，回章節檔案'}[kind];
+  const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),[,m,d]=N.date.split('-').map(Number),md=m+' 月 '+d+' 日',nm=ch+(N.zh?'〈'+N.zh+'〉':'');
   const st=dayState(N.date),days=Math.round((Date.parse(N.date)-Date.parse(today))/864e5);
-  const T={tick:{soon:'第'+N.no+'章〈'+N.zh+'〉預定 '+md+'抵達台版',today:'第'+N.no+'章〈'+N.zh+'〉今天版本更新後在台版開放',open:'第'+N.no+'章〈'+N.zh+'〉已在台版開放，本館整理中'},
-    card:{soon:'第'+N.no+'章 · '+md+'抵達台版',today:'第'+N.no+'章 · 今天在台版開放',open:'第'+N.no+'章 · 已在台版開放'},
+  const T={tick:{soon:nm+'預定 '+md+'抵達台版',today:nm+'今天版本更新後在台版開放',open:nm+'已在台版開放，本館整理中'},
+    card:{soon:ch+' · '+md+'抵達台版',today:ch+' · 今天在台版開放',open:ch+' · 已在台版開放'},
     sub:{soon:N.ver+' · 還有 '+days+' 天',today:N.ver+' · 今天開放',open:N.ver+' · 本館整理中'},
-    btn:{soon:'第'+N.no+'章 '+md+'抵達台版，回章節檔案',today:'第'+N.no+'章今天在台版開放，回章節檔案',open:'第'+N.no+'章已在台版開放，本館整理中；回章節檔案'}};
+    btn:{soon:ch+' '+md+'抵達台版，回章節檔案',today:ch+'今天在台版開放，回章節檔案',open:ch+'已在台版開放，本館整理中；回章節檔案'}};
   return T[kind][st]}
 document.querySelectorAll('.tick .next-ch').forEach(x=>{x.textContent=nextCh('tick')});
 
@@ -153,14 +155,14 @@ let listBuilt=false;
 function stampEl(ts,hit){const s=el('span','stamp'+(hit?' hit':''),'已記錄');s.append(el('small','',fmtDate(ts)));return s}
 enter.chapters=function(){const box=$('ch-list');if(!listBuilt){listBuilt=true;ACTS.forEach((a,k)=>{const h=el('div','act-h');h.append(el('b','',a[0]+'　'+a[1]),el('span','lab',CH[a[2]].no+' — '+CH[a[3]].no));box.append(h);const g=el('div','looks');
       for(let i=a[2];i<=a[3];i++)g.append(lookCard(CH[i],i));
-      if(k===ACTS.length-1){const so=el('div','look soon'),ph=el('div','ph'),cv=el('canvas');cv.width=420;cv.height=560;ph.append(cv,el('span','num','14'));so.append(ph,el('span','m',nextCh('card')),el('span','t',NEXT_CH.zh),el('span','e',nextCh('sub')));g.append(so);setTimeout(()=>Plates.still(cv,{p:'castle',a:{},cues:[]}),900)}box.append(g)})}
+      if(k===ACTS.length-1){const so=el('div','look soon'),ph=el('div','ph'),cv=el('canvas');cv.width=420;cv.height=560;ph.append(cv,el('span','num',String(NEXT_CH.n)));so.append(ph,el('span','m',nextCh('card')),el('span','t',NEXT_CH.zh||'未公布'),el('span','e',nextCh('sub')));g.append(so);setTimeout(()=>Plates.still(cv,{p:'castle',a:{},cues:[]}),900)}box.append(g)})}
   lookStamps(box)};
 
 /* ---------- 展間 ---------- */
 let room=null;
 enter.chapter=function(id,arg){const c=chOf(id),ix=chIx(id),shots=c.shots.filter(s=>s.cues&&s.cues.length),box=$('ch-room');box.textContent='';Case.d.last=id;Case.save();
   const back=el('a','back','‹ 章節檔案');back.href='#chapters';box.append(back);
-  const head=el('div','ch-head'),side=el('div','side');side.append(el('span','lab',c.no+' · '+c.meta),el('div','en',c.en),el('p','epi',c.epi));const h2=el('h2','',c.zh);if(c.zh.length>5)h2.style.maxHeight=(Math.ceil(c.zh.length/2)*1.09+.15)+'em';head.append(side,h2);box.append(head);
+  const head=el('div','ch-head'),side=el('div','side');side.append(el('span','lab',c.no+' · '+c.meta),el('div','en',c.en),el('p','epi',c.epi));const h2=el('h2','',c.zh);if(c.zh.length>5)h2.style.maxHeight=(Math.ceil(c.zh.length/2)*1.09+.15)+'em';head.append(side,h2);box.append(head);if(c.src)box.append(el('p','hint ch-src',c.src));
   const viewer=el('div','viewer'),left=el('div'),fig=el('figure','plate'),cv=el('canvas');cv.width=960;cv.height=600;cv.setAttribute('aria-label',c.zh+' 的底片');fig.append(cv);
   const cap=el('div','cap'),capL=el('span'),capR=el('span');cap.append(capL,capR);
   const vctl=el('div','vctl'),bp=el('button','btn sm','‹ 上一張'),pos=el('span','pos'),bn=el('button','btn sm pri','下一張 ›');vctl.append(bp,pos,bn);

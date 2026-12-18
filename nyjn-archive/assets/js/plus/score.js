@@ -11,8 +11,16 @@
   const set = () => A.Settings.get();
   const wantMus = () => set().mus !== false;
   const vol = () => K.clamp((+set().vol || 0) * 1.7, 0, 1);
+  let wasQuiet = false;
   let host = { now: () => 0, playing: () => false, rate: () => 1 }, onState = null, coda = false;
   const state = () => { if (onState) try { onState(); } catch (e) { /* 介面還沒建好 */ } };
+  /* 配樂是照序幕到第十三章加尾聲剪的。之後才整理進來的章節（host.gap() 回報的那一段）沒有對應的音軌：
+     影片走到那裡，音軌停在原地、改放環境音；走出那一段，音軌從停下的地方接回去。
+     所以音軌的時間 = 影片的時間扣掉那一段的長度。 */
+  const gap = () => (host.gap && host.gap()) || null;
+  const inGap = T => { const g = gap(); return !!g && T >= g.a && T < g.b; };
+  const toAud = T => { const g = gap(); return !g || T < g.a ? T : Math.max(g.a, T - (g.b - g.a)); };
+  const toFilm = c => { const g = gap(); if (!g) return c; const T = host.now(); return T >= g.b ? c + (g.b - g.a) : Math.min(c, g.a); };
 
   /* ---- 退路：即時合成的環境音 ---- */
   const CH = [[73.42, 110, 146.83, 174.61], [55, 82.41, 130.81, 123.47], [49, 73.42, 116.54, 98], [73.42, 110, 185, 146.83]];
@@ -90,7 +98,7 @@
         /* 不是我們叫它停的（耳機拔掉、來電、系統的媒體鍵、手機把分頁收到背景）：影片跟著停，回來按播放就一起接下去 */
         a.addEventListener('pause', () => {
           if (!a.paused || a.ended || this.fail || coda || free() || !this.led || !wantMus() || !host.playing()) return;
-          if (host.at) host.at(a.currentTime);           // 畫面停在背景的話，先把影片帶到配樂停下來的地方
+          if (host.at) host.at(toFilm(a.currentTime));           // 畫面停在背景的話，先把影片帶到配樂停下來的地方
           if (host.pause) { host.pause(); this.sys = true; }
         });
         a.addEventListener('play', () => { if (this.sys && !host.playing() && host.play) { this.sys = false; host.play(); } });
@@ -104,7 +112,7 @@
       const put = t => { this.skAt = performance.now(); this.c0 = -1; try { a.currentTime = t; } catch (e) { /* 忽略 */ } };
       clearTimeout(this.sk); this.sk = 0;
       if (performance.now() - this.skAt > 180) put(T);
-      else this.sk = setTimeout(() => { this.sk = 0; put(host.now()); }, 180);
+      else this.sk = setTimeout(() => { this.sk = 0; put(toAud(host.now())); }, 180);
     }
   };
 
@@ -112,7 +120,8 @@
   function apply(hard) {
     const play = host.playing(), on = wantMus();
     if (play || hard) coda = false;                      // 重新開始放，或有人動了時間：尾奏結束
-    const want = on && (play || coda);
+    const quiet = !coda && inGap(host.now());           // 沒有音軌的那一段
+    const want = on && (play || coda) && !quiet;
     Mus.sys = false; Mus.led = false; Mus.c0 = -1;
     if (A.Snd && A.Snd.hold) A.Snd.hold(want);          // 配樂在的時候，館內的雨聲先讓開
     if (on && play) Mus.init();                          // 真的要播才建立，這時才開始下載
@@ -121,7 +130,7 @@
       if (!want) { clearTimeout(Mus.sk); Mus.sk = 0; if (!a.paused) a.pause(); }
       else {
         a.volume = vol();
-        const T = host.now();
+        const T = toAud(host.now());
         // 正在出聲的音軌不去動它。只有時間被人動過，或是停著的時候位置差太多，才定位
         if (!coda && (hard || ((a.paused || a.ended) && Math.abs(a.currentTime - T) > 0.35))) Mus.seek(T);
         const r = coda ? 1 : host.rate();
@@ -129,7 +138,7 @@
         if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError') { Mus.need = true; state(); } }); }
       }
     }
-    Amb.level(on && play && Mus.fail);
+    Amb.level(on && play && (Mus.fail || quiet));
     state();
   }
   /* 影片每畫一格來問一次：配樂現在唱到哪裡？
@@ -138,20 +147,21 @@
      回 null：沒有配樂可跟（關了、載不到、被瀏覽器擋下、朗讀模式、等太久），影片照自己的時鐘走。 */
   function clock(now) {
     const a = Mus.el;
+    if (inGap(host.now())) { Mus.w0 = 0; Mus.led = false; return null; }
     if (!a || Mus.fail || Mus.need || coda || free() || !wantMus() || !host.playing() || a.paused || a.ended) { Mus.w0 = 0; Mus.led = false; return null; }
     if (!Mus.sk && Mus.pend < 0 && !a.seeking && a.readyState >= 3) {
       const c = a.currentTime;
       if (c !== Mus.c0) { Mus.c0 = c; Mus.cAt = now; }
       if (now - Mus.cAt < 700) {                         // 有在前進（有些瀏覽器的時間是一格一格跳的，中間用推算補上）
         Mus.w0 = 0; Mus.led = true;
-        return c + Math.min(0.25, Math.max(0, now - Mus.cAt) / 1000) * a.playbackRate;
+        return toFilm(c + Math.min(0.25, Math.max(0, now - Mus.cAt) / 1000) * a.playbackRate);
       }
     }
     if (!Mus.w0) Mus.w0 = now;
     return now - Mus.w0 < GRACE ? 'wait' : null;
   }
   /* 最後的手段：影片已經超前配樂太多（配樂卡了很久才回來），把音軌拉到影片這裡，幾秒內最多一次 */
-  function resync(now) { if (now < Mus.fixT) return; Mus.fixT = now + 6000; Mus.seek(host.now() + 0.2); }
+  function resync(now) { if (now < Mus.fixT) return; Mus.fixT = now + 6000; Mus.seek(toAud(host.now() + 0.2)); }
   /* 影片放完：配樂把最後一段奏完（尾奏） */
   function finish() { const a = Mus.el; coda = wantMus() && !Mus.fail && !!a && Mus.ok && !a.paused && !a.ended; }
   function leave() { coda = false; if (Mus.el && !Mus.el.paused) Mus.el.pause(); Amb.level(false); if (A.Snd && A.Snd.hold) A.Snd.hold(false); state(); }
@@ -159,14 +169,15 @@
   function onSeg(seg) {
     if (seg.ent && typeof seg.ent.si === 'number') Amb.mood(seg.ent.si);
     if (!host.playing()) return;
-    const a = Mus.el;                                   // 朗讀模式：每換一個場次，把配樂對回這一場的開頭
-    if (a && !Mus.fail && !Mus.need && wantMus() && free() && seg.ent && seg.i === seg.ent.seg0 && Math.abs(a.currentTime - host.now()) > 1.5) { Mus.seek(host.now()); if (a.paused) apply(); }
+    const a = Mus.el, q = inGap(host.now());
+    if (q !== wasQuiet) { wasQuiet = q; apply(); }     // 走進或走出沒有音軌的那一段：音軌停下或接回去                                   // 朗讀模式：每換一個場次，把配樂對回這一場的開頭
+    if (a && !Mus.fail && !Mus.need && wantMus() && free() && seg.ent && seg.i === seg.ent.seg0 && !q && Math.abs(a.currentTime - toAud(host.now())) > 1.5) { Mus.seek(toAud(host.now())); if (a.paused) apply(); }
     if (seg.type === 'cue') { Amb.pluck(); if (seg.stormHead) Amb.swell(); }
   }
   function label() {
     if (!wantMus()) return '配樂 關';
     if (Mus.need) return '點此播放配樂';
-    if (Mus.fail) return '配樂（環境音）';
+    if (Mus.fail || (host.playing() && inGap(host.now()))) return '配樂（環境音）';
     if (Mus.el && host.playing() && !free() && (!Mus.ok || Mus.el.seeking || Mus.el.readyState < 3)) return '配樂 載入中';
     return '配樂 開';
   }

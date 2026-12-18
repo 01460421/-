@@ -330,3 +330,4 @@ button.gl:hover,button.gl[aria-expanded="true"]{color:var(--mark)}
 
 /* ---------- 列印：只留內容 ---------- */
 @media print{.tick,.bar,.foot,.veil,.toast,.vctl,.strip,.vtools,.film-ctl,.band{display:none!important}body{background:#fff;color:#000}.rv{opacity:1;transform:none}}
+.ch-src{max-width:62ch;margin:-6px 0 18px;padding-left:12px;border-left:2px solid var(--gold,#b98a3a);font-size:.86rem;line-height:1.7}

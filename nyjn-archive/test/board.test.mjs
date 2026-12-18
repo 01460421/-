@@ -224,11 +224,11 @@ describe('POST /api/board', () => {
     });
     assert.deepEqual(relayRef.json.item.w.ref, { type: 'relay', k: 'h33', by: '某某', x: '原文' });
 
-    // 章節只有 c0–c13；超出範圍的版畫引用整個丟掉
+    // 章節只有 c0–c14；超出範圍的版畫引用整個丟掉
     const badRef = await post({
       k: 'gallery',
       o: key('carol'),
-      w: { kind: 'piece', text: '章節不存在', ref: { type: 'plate', ch: 'c14', shot: 1 } },
+      w: { kind: 'piece', text: '章節不存在', ref: { type: 'plate', ch: 'c15', shot: 1 } },
     });
     assert.equal(badRef.json.item.w.ref, null);
 

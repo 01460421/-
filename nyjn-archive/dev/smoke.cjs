@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const PORT = String(18000 + Math.floor(Math.random() * 2000));
 const BASE = 'http://127.0.0.1:' + PORT;
-const ROOMS = ['hall', 'chronicle', 'chapters', 'c0', 'c7/3', 'c13', 'film', 'choices', 'rain', 'relay', 'studio', 'studio/wall', 'quiz', 'index', 'index/手提箱', 'questions', 'versions', 'case', 'about',
+const ROOMS = ['hall', 'chronicle', 'chapters', 'c0', 'c7/3', 'c13', 'c14', 'c14/5', 'film', 'choices', 'rain', 'relay', 'studio', 'studio/wall', 'quiz', 'index', 'index/手提箱', 'questions', 'versions', 'case', 'about',
   'play', 'quests', 'darkroom', 'album', 'arcade', 'arcade/order', 'arcade/match', 'arcade/catch', 'arcade/code', 'shop', 'profile', 'journal', 'guide'];
 
 async function main() {
@@ -51,7 +51,7 @@ async function main() {
     const p = await visitor('甲');
     await p.goto(BASE + '/#film/c1'); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => window.__A.Cinema.playing), '放映廳帶章節進來時應該自動開始');
-    ok(Math.abs(await p.evaluate(() => window.__A.Cinema.total) - 1645.5) < 0.1, '放映廳的時間軸應該和原版紀錄片一樣長（1645.5 秒），配樂才對得上');
+    ok(Math.abs(await p.evaluate(() => window.__A.Cinema.scored) - 1645.5) < 0.1, '放映廳有配樂的部分應該和原版紀錄片一樣長（1645.5 秒），配樂才對得上');
     await p.waitForTimeout(2500);
     const sc = await p.evaluate(() => { const S = window.__A.Score, a = S.audio, t = document.querySelector('.film-row .time').textContent.split(' ')[0].split(':'); return { failed: S.failed, label: S.label(), on: !!a && !a.paused, drift: a ? Math.abs(a.currentTime - (+t[0] * 60 + +t[1])) : 99 }; });
     ok(sc.failed || sc.label === '點此播放配樂' || (sc.on && sc.drift < 1.6), '配樂應該跟著影片的時間在播，或已經退回環境音（' + JSON.stringify(sc) + '）');
@@ -98,7 +98,7 @@ async function main() {
     ok((await g.$$('.dk-card.on')).length === 10, '沖洗十張應該顯影十張');
     ok(after.w.dev === 220 && after.album >= 1 && after.album <= 10, '沖洗十張之後：顯影劑 220，底片冊有進帳（' + JSON.stringify(after) + '）');
     await g.goto(BASE + '/#album'); await g.waitForTimeout(600);
-    ok((await g.$$('.al-cell')).length === 78 && (await g.$$('.al-cell:not(.miss)')).length === after.album, '底片冊應該有 78 格，持有的格數和紀錄一致');
+    ok((await g.$$('.al-cell')).length === 89 && (await g.$$('.al-cell:not(.miss)')).length === after.album, '底片冊應該有 89 格，持有的格數和紀錄一致');
     await g.click('.al-cell:not(.miss)'); await g.waitForTimeout(400);
     ok(!!(await g.$('.al-detail')), '點底片應該打開它的來歷'); await g.keyboard.press('Escape');
     for (const id of ['order', 'match', 'catch', 'code']) {
@@ -139,7 +139,7 @@ async function main() {
     await t.goto(BASE + '/#choices'); await t.waitForTimeout(700);
     ok(await t.evaluate(() => document.querySelectorAll('.fa-path li').length === 8 && document.querySelectorAll('.fa-path li.diff').length === 7 - window.__A.Fate.sameN()), '抉擇選完應該畫出你和她的路，岔開的步數和紀錄一致');
     await t.goto(BASE + '/#journal'); await t.waitForTimeout(500);
-    ok((await t.$$('.jr-ch')).length === 14 && (await t.$$('.jr-pick')).length === 8, '我的紀年應該有十四章和八個抉擇');
+    ok((await t.$$('.jr-ch')).length === 15 && (await t.$$('.jr-pick')).length === 8, '我的紀年應該有十五章和八個抉擇');
 
     /* 七、導覽：全新的訪客從大廳進來會演入館；選了帶路，導覽條跟著走；拿連結直接進房間的不演 */
     const n = await visitor('戊');
@@ -155,12 +155,12 @@ async function main() {
     /* 版本紀錄與下一章（v2.3） */
     await n.goto(BASE + '/#versions'); await n.waitForTimeout(600);
     const vs = await n.evaluate(() => ({ rows: document.querySelectorAll('.vs-row').length, ch: [...document.querySelectorAll('.vs-ch')].map(a => a.getAttribute('href')), tick: [...document.querySelectorAll('.tick .next-ch')].every(x => x.textContent === window.__A.nextCh('tick')) }));
-    ok(vs.rows === 32 && vs.ch.length === 14 && vs.ch[0] === '#c0' && vs.ch[13] === '#c13' && vs.tick, '版本紀錄：三十二個版本，序幕到第十三章都連到展間；跑馬燈照日期換說法（' + JSON.stringify(vs) + '）');
-    const c14 = await n.evaluate(() => { const st = dayState('2026-12-17'), t = TERMS.find(x => x.t === '卡美洛').d, q = QS.find(x => x.id === 'q12').cl.join(''), f = FILM.flatMap(a => a.shots || []).find(s => s.p === 'castle').cues.join('');
-      return { st, ok: !/未選擇的路/.test(q + f) && (st === 'soon' ? t.includes('12 月 17 日') && q.includes('12 月 17 日') && f.includes('十二月十七日') : t.includes('台版開放') && q.includes('台版') && f.includes('來到台版')) }; });
-    ok(c14.ok, '尾聲的城堡、名詞「卡美洛」、第 12 題照第十四章在台版的日期換說法（' + c14.st + '）');
+    ok(vs.rows === 32 && vs.ch.length === 15 && vs.ch[0] === '#c0' && vs.ch[14] === '#c14' && vs.tick, '版本紀錄：三十二個版本，序幕到第十四章都連到展間；跑馬燈照日期換說法（' + JSON.stringify(vs) + '）');
+    const c14 = await n.evaluate(() => { const c = FILM.find(a => a.id === 'c14'), g = window.__A.Cinema.gap, t = TERMS.find(x => x.t === '卡美洛'), q = QS.find(x => x.id === 'q12');
+      return { shots: c && c.shots.length, src: !!(c && c.src), gap: g && Math.round(g.b - g.a), term: t.c.includes('c14'), q: q.c.includes('c14'), next: window.__A.nextCh('tick') }; });
+    ok(c14.shots === 11 && c14.src && c14.gap > 60 && c14.term && c14.q && /第十五章/.test(c14.next), '第十四章進館：十一張底片、標明來源、放映廳有一段沒有配樂、名詞與謎題連到這一章、下一章換成第十五章（' + JSON.stringify(c14) + '）');
     await n.goto(BASE + '/#hall'); await n.waitForTimeout(600);
-    ok(await n.evaluate(() => { const b = document.querySelector('.vs-band'); return !!b && b.textContent.includes('第十四章') && b.getAttribute('href') === '#versions'; }), '大廳有「下一章」那一條，連到版本紀錄');
+    ok(await n.evaluate(() => { const b = document.querySelector('.vs-band'); return !!b && b.textContent.includes('第十五章') && b.getAttribute('href') === '#versions'; }), '大廳有「下一章」那一條，連到版本紀錄');
     const dl = await visitor('己');
     await dl.goto(BASE + '/#c3/2'); await dl.waitForTimeout(900);
     ok(!(await dl.$('.gd-intro')) && await dl.evaluate(() => document.querySelector('.gd-bar').hidden && !document.querySelector('.gd-fab').hidden), '拿著連結直接進展間：不演入館，導覽收在角落');

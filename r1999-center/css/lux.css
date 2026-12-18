@@ -860,3 +860,6 @@ h1, h2, h3, h4 { font-family: var(--font-h); }
 .lnk { border: 0; background: none; padding: 0 2px; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--gold-2, #b98a3a); text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
 .edrow > td { background: color-mix(in srgb, var(--gold-2, #b98a3a) 8%, transparent); padding: 14px 16px; }
 .edrow .ed-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+
+/* 手機的選單：最後幾項不要被底部導覽蓋住 */
+@media (max-width: 900px) { .side { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }

@@ -67,7 +67,7 @@
   }
   function build() {
     built = true; box = K.h('div.al', { id: 'album-box' });
-    $('main').append(K.h('section.room', { id: 'r-album', hidden: true }, K.h('div.wrap', K.h('div.room-head', K.h('div', K.h('h2', { 'data-en': 'The Album', text: '底片冊' }), K.h('p.sub', { text: '七十八張底片，照章節排。沖洗出來的才看得到畫面；一章收齊有一份獎勵。' })), K.h('div.no', { text: '15' })), box)));
+    $('main').append(K.h('section.room', { id: 'r-album', hidden: true }, K.h('div.wrap', K.h('div.room-head', K.h('div', K.h('h2', { 'data-en': 'The Album', text: '底片冊' }), K.h('p.sub', { text: '八十九張底片，照章節排。沖洗出來的才看得到畫面；一章收齊有一份獎勵。' })), K.h('div.no', { text: '15' })), box)));
   }
   G.room('album', '底片冊', '沖洗出來的底片收在這裡，照章節排。');
   A.addRoom('album', 'r-album', arg => { if (!built) build(); paint(); if (arg && D.BY[arg]) open(arg); });
@@ -75,7 +75,7 @@
   A.on('pulled', () => { if (A.cur === 'album') paint(); });
   A.on('import', () => { if (A.cur === 'album') paint(); });
   A.on('status', o => { if (o.id === 'album') o.s = D.count() ? D.count() + '／' + D.total : ''; });
-  G.menu({ id: 'album', name: '底片冊', en: 'The Album', desc: '七十八張底片，照章節排。缺的可以用碎片指定顯影。', shot: { p: 'pages', a: {}, cues: [] }, status: () => '已收 ' + D.count() + ' ／ ' + D.total, dot: claimable });
+  G.menu({ id: 'album', name: '底片冊', en: 'The Album', desc: '八十九張底片，照章節排。缺的可以用碎片指定顯影。', shot: { p: 'pages', a: {}, cues: [] }, status: () => '已收 ' + D.count() + ' ／ ' + D.total, dot: claimable });
   G.claims('album', claimable);
 
   A.Album = { open, claimable, done };

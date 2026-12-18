@@ -92,9 +92,10 @@ function serve() {
     check(/#\/c\//.test(p.url()), `${label} 搜尋按 Enter 沒有到角色頁（${p.url()}）`);
     // 顯示版本
     for (let i = 0; i < 3; i++) { await p.locator('[data-act="skin"]').click(); await p.waitForTimeout(100); }
-    check(!(await p.evaluate(() => document.documentElement.dataset.skin)), `${label} 三種版本切一輪沒有回到原版`);
+    check(await p.evaluate(() => document.documentElement.dataset.skin) === 'literary', `${label} 三種版本切一輪沒有回到預設的文青版`);
     await p.locator('[data-act="skin"]').click();
-    check(await p.evaluate(() => document.documentElement.dataset.skin) === 'literary', `${label} 切換到文青版失敗`);
+    check(await p.evaluate(() => document.documentElement.dataset.skin) === 'storm', `${label} 切換到暴雨版失敗`);
+    await p.locator('[data-act="skin"]').click(); await p.locator('[data-act="skin"]').click();
     await p.evaluate(() => { location.hash = '#/calendar'; }); await p.waitForTimeout(300);
     check(await p.locator('.g-bar').count() > 5, `${label} 日曆沒有活動`);
     check(await p.locator('.g-bar.pred').count() >= 1, `${label} 日曆沒有預測檔期`);

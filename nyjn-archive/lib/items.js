@@ -28,7 +28,7 @@ export const countVisible = (items) => items.reduce((n, item) => n + (item.hid ?
 
 const shotOf = (value) => Math.max(0, value | 0);
 
-/** 展牆的作品。規則和 v1 的 cleanWork 相同，只是章節收斂到 c0–c13。不合格回 null。 */
+/** 展牆的作品。規則和 v1 的 cleanWork 相同，只是章節收斂到 c0–c14。不合格回 null。 */
 export function cleanWork(w) {
   if (!isPlainObject(w)) return null;
 

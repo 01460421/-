@@ -48,6 +48,8 @@
   let TOTAL = 0;
   SEG.forEach((g, i) => { g.i = i; g.t0 = TOTAL; TOTAL += g.dur; });
   ENT.forEach(e => { e.t0 = SEG[e.seg0].t0; e.dur = SEG[e.seg1].t0 + SEG[e.seg1].dur - e.t0; });
+  /* 沒有配樂的那一段（腳本裡標了 nomus 的場次，要連在一起）：配樂在這裡停下，改放環境音 */
+  const NM = ENT.filter(e => FILM[e.ei].nomus), GAP = NM.length ? { a: NM[0].t0, b: NM[NM.length - 1].t0 + NM[NM.length - 1].dur } : null;
   const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const entLabel = e => (e.label ? e.label + '　' : '') + e.zh;
   const segAt = t => { let lo = 0, hi = SEG.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (SEG[m].t0 <= t) lo = m; else hi = m - 1; } return lo; };
@@ -263,7 +265,7 @@
     E.mus = B('配樂', () => A.Score.toggle(), '配樂');
     const musPaint = () => { E.mus.textContent = A.Score.label(); E.mus.setAttribute('aria-pressed', set().mus !== false ? 'true' : 'false'); };
     A.Score.attach({
-      now: () => SEG[pos].t0 + Math.min(u, SEG[pos].dur), playing: () => playing && !scrub, rate: () => +set().rate || 1,
+      now: () => SEG[pos].t0 + Math.min(u, SEG[pos].dur), playing: () => playing && !scrub, rate: () => +set().rate || 1, gap: () => GAP,
       free: () => !!(synth && voice && set().voice), play, pause, end: () => { if (playing) finish(); },
       at: t => { if (t >= TOTAL) return; const i = segAt(t), uu = t - SEG[i].t0; if (i !== pos) go(i, uu, { natural: true, cut: true }); else if (Math.abs(uu - u) > 0.3) u = uu; }
     }, musPaint);
@@ -321,7 +323,7 @@
   K.key((e, t) => inFilm(e, t) && (e.key === 'b' || e.key === 'B'), () => A.Score.toggle());
 
   A.Cinema = {
-    total: TOTAL, segs: SEG.length,
+    total: TOTAL, segs: SEG.length, gap: GAP, scored: TOTAL - (GAP ? GAP.b - GAP.a : 0),
     where(p) { const s = SEG[K.clamp(p | 0, 0, SEG.length - 1)]; return { label: entLabel(s.ent) + '　' + mmss(s.t0), shot: s.shot }; },
     get playing() { return playing; }, get now() { return SEG[pos].t0 + Math.min(u, SEG[pos].dur); }, play, pause
   };

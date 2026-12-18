@@ -39,9 +39,9 @@
 
 ```jsonc
 { "kind": "piece", "title": "≤30", "text": "≤1200",
-  "ref": null | { "type": "plate", "ch": "c0–c13", "shot": 0 } | { "type": "relay", "k": "≤8", "by": "≤16", "x": "≤240" } }
+  "ref": null | { "type": "plate", "ch": "c0–c14", "shot": 0 } | { "type": "relay", "k": "≤8", "by": "≤16", "x": "≤240" } }
 { "kind": "card", "name": "≤20 必填", "alias": "≤20", "kind2": "≤20", "era": "≤20", "item": "≤20", "from": "≤20",
-  "say": "≤80", "ch": "c0–c13", "shot": 0 }
+  "say": "≤80", "ch": "c0–c14", "shot": 0 }
 ```
 
 ### 一筆資料

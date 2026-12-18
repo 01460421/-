@@ -1,7 +1,7 @@
 // 主線關卡：每一章的每一關，介紹、年份、活性、出場敵人、掉落。
 import { esc, enc, head, empty, aff } from '../lib/ui.js';
 
-const TW_LATER = { '14TH': '台版 12/17 開放', '14SP': '台版 12/17 開放' };
+const TW_LATER = {};   // 台版還沒開放的章節在這裡標日期；第十四章已在 2026-12-17 開放
 const enemyChip = e => `<a class="foe${e.b ? ' boss' : ''}" href="#/enemies?q=${enc(e.n)}">${aff(e.a)}<span>${esc(e.n)}</span><small>Lv.${e.lv}</small>${e.b ? '<em>首領</em>' : ''}</a>`;
 
 export default {
