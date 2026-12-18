@@ -863,3 +863,8 @@ h1, h2, h3, h4 { font-family: var(--font-h); }
 
 /* 手機的選單：最後幾項不要被底部導覽蓋住 */
 @media (max-width: 900px) { .side { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+
+/* 關掉遊戲圖片：所有頁面的遊戲圖都收起來（靈感小圖示很小，留著），連帶收掉只為了放圖的格子 */
+html.noimg #view :not(.aff) > img:not(.alogo) { display: none !important; }
+html.noimg .cover .cv-bg, html.noimg .cover .cv-fig, html.noimg .bx-img, html.noimg .lb-bg, html.noimg .lb-fg { display: none !important; }
+html.noimg .museum .mu-cell, html.noimg .gal-cell { min-height: 0; }

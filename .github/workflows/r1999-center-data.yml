@@ -1,0 +1,48 @@
+# 司辰資源中心：每天抓一次台版官網的公告，重建 r1999-center/data/。有變動才提交。
+# 排程只會在預設分支（main）上執行；合併之前可以在 Actions 頁面手動執行（Run workflow）。
+name: r1999-center data
+
+on:
+  schedule:
+    - cron: '17 21 * * *'   # 每天 05:17（台北時間），版本維護開始之後
+    - cron: '17 3 * * *'    # 每天 11:17（台北時間），維護結束之後再抓一次
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r1999-center-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: r1999-center
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 抓官網公告
+        run: python3 tools/fetch.py
+      - name: 重建資料
+        run: python3 tools/build.py
+      - name: 兌換碼快照（來源擋雲端主機時略過）
+        continue-on-error: true
+        run: node tools/codes.cjs
+      - name: 單元測試
+        run: npm test
+      - name: 有變動才提交
+        run: |
+          cd ..
+          # meta.json 每次重建都會換時間；只有它變就不算變動
+          if git diff --quiet -- r1999-center/data ':(exclude)r1999-center/data/meta.json'; then echo "資料沒有變動"; exit 0; fi
+          git add r1999-center/data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "r1999-center: refresh data from the official site"
+          git push

@@ -104,7 +104,7 @@ export default {
     const h = G.heroes[c.n], st = charStats(D, c), fav = store.isFav('c', c.n);
     const tab = q.get('tab') || 'ov', A = c.a ? c.a[0] : 'x';
     const T = [['ov', '總覽'], ['stat', '屬性'], ['skill', '技能'], ['grow', '養成'], ['file', '檔案'], ['voice', '語音'], ['skin', '衣著', h ? h.skins.length : null], ['pool', '卡池', st.bs.length || null]];
-    const body = tab === 'skill' ? skills(h) : tab === 'grow' ? growth(h) : tab === 'file' ? files(h) : tab === 'stat' ? stats(h) : tab === 'voice' ? voice(c, X.voice) : tab === 'skin' ? wardrobe(D, c, h) : tab === 'pool' ? banners(D, c, now, st) : overview(D, c, h, G, now, { st });
+    const body = tab === 'skill' ? skills(h) : tab === 'grow' ? growth(h) + (h && h.insight.length ? `<p><a class="btn" href="#/materials?add=${enc(c.n)}">加入養成規劃</a></p>` : '') : tab === 'file' ? files(h) : tab === 'stat' ? stats(h) : tab === 'voice' ? voice(c, X.voice) : tab === 'skin' ? wardrobe(D, c, h) : tab === 'pool' ? banners(D, c, now, st) : overview(D, c, h, G, now, { st });
     return `<div class="crumb small"><a href="#/chars">角色圖鑑</a></div>
 <section class="char-hero a-${A}${tab === 'ov' ? '' : ' compact'}">${h && h.sig ? `<img class="sig" src="${sigImg(h.sig)}" alt="" decoding="async">` : ''}
   ${artUrl(c.n, 'i2') ? `<figure class="lihui"><img src="${artUrl(c.n, 'i2')}" alt="${esc(c.n)}的立繪" decoding="async" fetchpriority="high"></figure>` : '<div class="lihui ph"></div>'}

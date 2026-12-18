@@ -5,7 +5,7 @@ import { store } from './lib/store.js';
 import { clock, dur, ymd } from './lib/time.js';
 import { esc, enc, setTerms } from './lib/ui.js';
 
-export const VERSION = '0.9.3';
+export const VERSION = '0.9.4';
 
 /* 頁面：id → [名稱, 說明, 圖示, 模組]。說明同時是「功能介紹」頁與搜尋的內容。 */
 export const PAGES = {
@@ -67,6 +67,8 @@ export function loadGame() {
     j.EQ = Object.fromEntries(j.equips.map(e => [e.id, e])); setTerms(j.terms); G = j;
     IDX.push(...Object.entries(j.terms).map(([t, d]) => ({ ty: '術語', t, s: d, h: '#/terms?q=' + enc(t), w: 1 })));
     IDX.push(...j.equips.map(e => ({ ty: '心相', t: e.name, s: (e.rare + 1) + ' 星・' + e.skill + '・' + e.eff.slice(0, 40), h: '#/p/' + e.id, w: 0 })));
+    // 角色的英文名也找得到
+    IDX.forEach(x => { if (x.ty === '角色' && j.heroes[x.t] && j.heroes[x.t].en && !x.en) { x.en = 1; x.s += '・' + j.heroes[x.t].en; } });
     return j;
   }).catch(e => { GP = null; throw e; });
   return GP;
@@ -188,13 +190,13 @@ function buildIndex() {
   ];
 }
 export function searchIn(idx, s, limit = 50) {
-  s = s.trim(); if (!s) return [];
+  s = s.trim().toLowerCase(); if (!s) return [];
   const words = s.split(/\s+/);
   const hits = [];
   for (const x of idx) {
-    const hay = x.t + ' ' + x.s;
+    const hay = (x.t + ' ' + x.s).toLowerCase();
     if (!words.every(w => hay.includes(w))) continue;
-    const i = x.t.indexOf(words[0]);
+    const i = x.t.toLowerCase().indexOf(words[0]);
     hits.push({ x, sc: (i === 0 ? 0 : i > 0 ? 1 : 3) + x.w + x.t.length / 100 });
   }
   return hits.sort((a, b) => a.sc - b.sc).slice(0, limit).map(h => h.x);
@@ -203,12 +205,24 @@ const dlg = $('#search'), qi = $('#q'), qr = $('#qr');
 let sel = 0;
 function doSearch() {
   const s = qi.value.trim();
-  if (!s) { qr.innerHTML = '<li class="muted small" style="padding:10px">輸入角色、卡池、活動、禮包、公告或頁面的名字；可以用空白分開多個關鍵字。</li>'; return; }
+  if (!s) { qr.innerHTML = '<li class="muted small" style="padding:10px">輸入名字來找：角色（中英文）、卡池、活動、心相、道具、關卡、敵人、曲目、公告或頁面。可以用空白分開多個關鍵字。</li>'; return; }
   const words = s.split(/\s+/), mk = str => { let h = esc(str); words.forEach(w => { h = h.split(esc(w)).join(`<mark>${esc(w)}</mark>`); }); return h; };
   sel = 0;
   qr.innerHTML = searchIn(IDX, s).map((x, i) => `<li><a href="${esc(x.h)}"${x.ext ? ' target="_blank" rel="noopener"' : ''} class="${i === 0 ? 'on' : ''}"><span class="ty">${esc(x.ty)}</span><span>${mk(x.t)}<span class="sub">${mk(x.s)}</span></span></a></li>`).join('') || '<li class="muted small" style="padding:10px">找不到。</li>';
 }
-function openSearch() { loadGame().then(() => { if (dlg.open && qi.value.trim()) doSearch(); }).catch(() => {}); if (!dlg.open) { dlg.showModal(); qi.value = ''; doSearch(); qi.focus(); } }
+/* 道具、主線關卡、敵人、曲目：打開搜尋時才載入，載完補進索引。 */
+let IDX2 = null;
+function loadIndex2() {
+  if (!IDX2) IDX2 = Promise.all([loadX('items'), loadX('story'), loadX('music')]).then(([I, S, M]) => {
+    const items = Array.isArray(I) ? I : I.items || Object.values(I);
+    IDX.push(...items.filter(x => x && x.n).map(x => ({ ty: '道具', t: x.n, s: (x.use || x.desc || '').slice(0, 44), h: '#/i/' + x.id, w: 1 })));
+    S.chapters.forEach(c => c.s.forEach(st => IDX.push({ ty: '關卡', t: st.no + '「' + st.n + '」', s: c.n + (st.e && st.e.length ? '・' + st.e.map(e => e.n).join('、') : '') + (st.d ? '・' + st.d.slice(0, 24) : ''), h: '#/story?ch=' + c.id + '&s=' + st.id, w: 1 })));
+    IDX.push(...S.enemies.map(e => ({ ty: e.boss ? '首領' : '敵人', t: e.n, s: (e.a ? e.a + '・' : '') + (e.en || '') + '・出現在 ' + e.at.length + ' 關', h: '#/enemies?q=' + enc(e.n), w: 1 })));
+    IDX.push(...M.tracks.map(t => ({ ty: '曲目', t: t.n, s: [t.en, t.a, t.who].filter(Boolean).join('・'), h: '#/music?t=' + t.id, w: 1 })));
+  }).catch(() => { IDX2 = null; });
+  return IDX2;
+}
+function openSearch() { loadGame().then(() => { if (dlg.open && qi.value.trim()) doSearch(); }).catch(() => {}); loadIndex2().then(() => { if (dlg.open && qi.value.trim()) doSearch(); }); if (!dlg.open) { dlg.showModal(); qi.value = ''; doSearch(); qi.focus(); } }
 
 /* ---------- 全站事件 ---------- */
 function bind() {
