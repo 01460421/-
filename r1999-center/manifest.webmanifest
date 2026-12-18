@@ -1,0 +1,11 @@
+{
+  "name": "司辰資源中心",
+  "short_name": "司辰中心",
+  "description": "重返未來：1999 台版資源中心",
+  "start_url": "./#/",
+  "display": "standalone",
+  "background_color": "#10201c",
+  "theme_color": "#10201c",
+  "lang": "zh-Hant-TW",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
